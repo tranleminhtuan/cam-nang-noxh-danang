@@ -4933,23 +4933,37 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     }
   }
 
+  function renderOcrCheckboxes(titleHtml, warnHtml){
+    const ocrBox = document.getElementById('v66_ocr_box');
+    if(!ocrBox) return;
+    const labels = { pl:'Pháp lý (S1)', cdt:'Chủ đầu tư', dt:'Diện tích (ha)', tmdt:'Tổng mức ĐT (tỷ)', can:'Tổng số căn', can_ban:'Số căn bán', can_thue:'Số căn thuê', qmx:'Sơ bộ quy mô XD (S2-AK)', tm:'Hạng mục thương mại (S2-AL)', qh:'Quy hoạch (S1)', htd:'Hiện trạng đất', gpmb:'GPMB', htkn:'Hạ tầng kết nối' };
+    const rows = Object.keys(labels).filter(k => V66.ocrResult && V66.ocrResult[k]).map(k =>
+      `<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:12.5px;cursor:pointer"><input type="checkbox" class="v66-ocr-chk" data-k="${k}" checked><span><b>${labels[k]}:</b> ${esc6(V66.ocrResult[k])}</span></label>`
+    ).join('');
+    ocrBox.hidden = false;
+    ocrBox.innerHTML = `<div class="v66-diff">${titleHtml}${warnHtml||''}${rows || '<br>(Không trích xuất được trường nào mới)'}</div>`;
+  }
+
   async function runOcrForFile(idx){
     const d = V66.curDetail;
     const f = d && d.staging && d.staging.files && d.staging.files[idx];
     const ocrBox = document.getElementById('v66_ocr_box');
     if(!f || !ocrBox) return;
     ocrBox.hidden = false;
-    ocrBox.innerHTML = '<div class="v66-diff">⏳ Đang chạy OCR Gemini cho tệp <b>' + esc6(f.fileName) + '</b>...</div>';
+    ocrBox.innerHTML = '<div class="v66-diff">⏳ Đang chạy OCR cho tệp <b>' + esc6(f.fileName) + '</b>...</div>';
     try{
       const res = await apiV66('v66_run_ocr_staging', { fileId: f.fileId, dtype: f.dtype, ma: d.ticket.ma });
       V66.ocrResult = res.extracted || {};
-      const labels = { pl:'Pháp lý (S1)', cdt:'Chủ đầu tư', dt:'Diện tích (ha)', tmdt:'Tổng mức ĐT (tỷ)', can:'Tổng số căn', can_ban:'Số căn bán', can_thue:'Số căn thuê', qmx:'Sơ bộ quy mô XD (S2-AK)', tm:'Hạng mục thương mại (S2-AL)', qh:'Quy hoạch (S1)', htd:'Hiện trạng đất', gpmb:'GPMB', htkn:'Hạ tầng kết nối' };
-      const rows = Object.keys(labels).filter(k => V66.ocrResult[k]).map(k =>
-        `<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:12.5px;cursor:pointer"><input type="checkbox" class="v66-ocr-chk" data-k="${k}" checked><span><b>${labels[k]}:</b> ${esc6(V66.ocrResult[k])}</span></label>`
-      ).join('');
-      ocrBox.innerHTML = `<div class="v66-diff"><b>✨ Kết quả OCR (${esc6(res.model)} · ${esc6(res.fileName)}):</b> Tick chọn các trường muốn ghi vào S1/S2/S3:${rows || '<br>(Không trích xuất được trường nào mới)'}</div>`;
+      const warnH = res.warnNote ? `<div style="color:#92400e;font-size:12px;margin:4px 0">⚠️ ${esc6(res.warnNote)}</div>` : '';
+      renderOcrCheckboxes(`<b>✨ Kết quả OCR (${esc6(res.model)} · ${esc6(res.fileName)}):</b> Tick chọn các trường muốn ghi vào S1/S2/S3:`, warnH);
     }catch(err){
-      ocrBox.innerHTML = '<div class="v66-diff" style="color:var(--er)">❌ Lỗi OCR: ' + esc6(err.message || err) + '</div>';
+      ocrBox.innerHTML = `<div class="v66-diff" style="color:var(--er)">❌ ${esc6(err.message || err)}
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;color:var(--tx)">
+          <b>💡 Dùng nhanh Gemini Pro Web của bạn:</b>
+          <button class="sm" type="button" id="v66_copy_gp_prompt">📋 Copy câu lệnh chuẩn</button>
+          <div style="margin-top:6px;display:flex;gap:6px"><input id="v66_gp_json_in" placeholder="Dán đoạn JSON {...} từ Gemini Pro Web vào đây..." style="flex:1"><button class="sm pri" type="button" id="v66_apply_gp_json">📥 Áp dụng JSON</button></div>
+        </div>
+      </div>`;
     }
   }
 
@@ -5284,6 +5298,21 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     if(openTk){ openTicketDetail(openTk.dataset.openTicket); return; }
 
     if(e.target.id === 'v66_btn_ai_sum'){ runAiSummarize(); return; }
+    if(e.target.id === 'v66_copy_gp_prompt'){
+      const pr = 'Đọc kỹ tệp đính kèm (kể cả bản scan giấy) và trích xuất chính xác thành duy nhất 1 đối tượng JSON hợp lệ (trường nào không có để ""):\n{"pl":"Số và ngày QĐ/VB","cdt":"Chủ đầu tư","dt":"Diện tích (ha, dấu phẩy VN)","tmdt":"Tổng mức đầu tư (tỷ đồng, số)","can":"Tổng số căn (số nguyên)","can_ban":"Số căn bán","can_thue":"Số căn thuê","qmx":"Chi tiết quy mô XD (số tòa, tầng, m2 sàn, dân số)","tm":"Hạng mục thương mại 20%","qh":"Thông số quy hoạch","htd":"Hiện trạng đất","gpmb":"Tình trạng GPMB","htkn":"Hạ tầng kết nối","td_qd":"Tiến độ phê duyệt theo QĐ","td_tt":"Tiến độ thực tế triển khai"}';
+      navigator.clipboard.writeText(pr).then(() => alert('✅ Đã copy câu lệnh! Mở Gemini Pro Web, thả tệp PDF vào và dán câu lệnh này, sau đó copy JSON dán lại đây.'));
+      return;
+    }
+    if(e.target.id === 'v66_apply_gp_json'){
+      const raw = (document.getElementById('v66_gp_json_in')||{}).value || '';
+      const s = raw.indexOf('{'), end = raw.lastIndexOf('}');
+      if(s < 0 || end <= s){ alert('Không tìm thấy khối JSON {...} hợp lệ.'); return; }
+      try{
+        V66.ocrResult = JSON.parse(raw.slice(s, end + 1));
+        renderOcrCheckboxes('<b>✨ Dữ liệu đã nạp từ Gemini Pro Web:</b> Tick chọn các trường muốn ghi vào S1/S2/S3:', '');
+      }catch(ex){ alert('Lỗi đọc JSON: ' + ex.message); }
+      return;
+    }
     const ocrBtn = e.target.closest && e.target.closest('[data-ocr-idx]');
     if(ocrBtn){ runOcrForFile(Number(ocrBtn.dataset.ocrIdx)); return; }
 
