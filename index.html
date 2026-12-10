@@ -899,7 +899,7 @@ body:not(.is-staff) #cdttab{display:none!important}
 
       <div class="v66-subnav">
         <button class="v66-subbtn on" type="button" data-v66tab="queue">📋 1. Hàng đợi Duyệt tinh chọn (<span id="v66_cnt_pending">0</span>)</button>
-        <button class="v66-subbtn" type="button" data-v66tab="staff">✍️ 2. Chuyên viên Nhập báo cáo trực tiếp</button>
+        <button class="v66-subbtn" type="button" data-v66tab="staff">✍️ 2. Admin / Chuyên viên Nhập trực tiếp</button>
         <button class="v66-subbtn" type="button" data-v66tab="access">🔐 3. Cổng CĐT &amp; Quản lý Mật khẩu (<span id="v66_cnt_access">0</span>)</button>
       </div>
 
@@ -5038,14 +5038,18 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
       if(!V66.stBlocks.length) V66.stBlocks.push({ khoi:'Toàn dự án', so_can:Number(res.info.tong_can)||0, loai_can:'Bán', kc_dk:'', kc_tt:'', cn_dk:'', cn_tt:'', tien_do_note:'', vuong_mac_note:'' });
       V66.stDocs = []; V66.stImgs = [];
       const inf = res.info || {}, pl = res.phapLy || {};
+      const isAdm = (V66.role === 'admin');
       wrap.innerHTML = `
         <div class="box">
-          <h3 style="margin:0 0 8px">✍️ Nhập báo cáo định kỳ: ${esc6(inf.ma)} — ${esc6(inf.ten)}</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <h3 style="margin:0">✍️ Nhập &amp; Cập nhật đồng loạt: ${esc6(inf.ma)} — ${esc6(inf.ten)}</h3>
+            <span class="st ${isAdm?'ok':'kiem'}">${isAdm ? '⚡ Quyền Admin (Đồng bộ trực tiếp)' : '📋 Quyền Chuyên viên (Qua hàng đợi duyệt)'}</span>
+          </div>
           <div class="v66-grid">
             <div><label><b>Kỳ báo cáo tháng *</b></label><input type="month" id="st_ky" value="${thisMonth6()}"><div class="v66-hint">Chọn tháng báo cáo (VD: 2026-12).</div></div>
             <div><label><b>Ngày chốt số liệu *</b></label><input type="date" id="st_ngay" value="${todayIso6()}"><div class="v66-hint">Ngày ghi nhận báo cáo thực tế.</div></div>
           </div>
-          <div style="margin-top:8px"><label><b>Số công văn / nguồn báo cáo (nếu có)</b></label><input type="text" id="st_socv" placeholder="VD: 125/BC-CĐT hoặc Cập nhật kiểm tra thực địa"></div>
+          <div style="margin-top:8px"><label><b>Số công văn / nguồn cập nhật (nếu có)</b></label><input type="text" id="st_socv" placeholder="VD: 125/BC-CĐT hoặc Cập nhật kiểm tra thực địa"></div>
           <hr style="margin:12px 0;border:none;border-top:1px solid var(--line)">
           <label style="font-weight:700;cursor:pointer"><input type="checkbox" id="st_chk_pl" ${V66.stBlocks.some(b=>!b.kc_tt)?'checked':''}> Cập nhật 07 mốc Thủ tục chuẩn bị đầu tư (TIEN_DO_PHAP_LY)</label>
           <div class="v66-grid" style="margin-top:6px">
@@ -5059,21 +5063,33 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
             <div><label>Vướng mắc thủ tục</label><input id="st_plvm" value="${esc6(pl.vuong_mac)}"></div>
           </div>
           <hr style="margin:12px 0;border:none;border-top:1px solid var(--line)">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Tiến độ từng Khối/Tòa</b><button class="sm" type="button" id="st_add_blk">+ Thêm khối</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>Tiến độ toàn bộ Khối/Tòa (${V66.stBlocks.length} khối · có thể thêm nhiều khối 1 lần)</b><button class="sm pri" type="button" id="st_add_blk">+ Thêm khối mới</button></div>
           <div id="st_blks_wrap"></div>
           <hr style="margin:12px 0;border:none;border-top:1px solid var(--line)">
-          <b>Hồ sơ pháp lý đính kèm (tùy chọn)</b>
+          <b>Hồ sơ pháp lý đính kèm (tùy chọn · tự chọn Công khai / Nội bộ cho từng tệp)</b>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">
             <select id="st_dtype" style="width:auto"><option value="BAO_CAO_TIEN_DO">Báo cáo tiến độ</option><option value="QD_CTDT">QĐ CTĐT / Điều chỉnh</option><option value="QUY_HOACH">Quy hoạch 1/500</option><option value="GPXD_BCNCTK">BCNCTK / GPXD</option><option value="HA_TANG">GPMB / Giao đất / PCCC</option><option value="NGHIEM_THU_CAT_NOC">Biên bản Cất nóc</option><option value="THONG_BAO_MO_BAN">Thông báo mở bán</option></select>
             <input type="text" id="st_dsh" placeholder="Số hiệu VB" style="width:160px">
             <input type="file" id="st_dfile" accept=".pdf,.doc,.docx" style="width:220px">
             <button class="sm" type="button" id="st_add_doc">+ Thêm tệp</button>
           </div>
-          <div id="st_docs_list" class="v66-hint"></div>
+          <div id="st_docs_list" style="margin-top:6px"></div>
           <div style="margin-top:10px"><b>Hình ảnh thực tế / 3D (tự nén 1600px JPEG · bắt buộc chọn Hạng mục)</b><br><input type="file" id="st_img_in" accept="image/*" multiple style="margin-top:4px"></div>
           <div id="st_imgs_list"></div>
-          <div style="margin-top:12px">
-            <button class="pri" type="button" id="st_submit_btn" style="padding:9px 18px;font-weight:700">📤 Gửi vào Hàng đợi duyệt (CHO_DUYET_BAO_CAO)</button>
+          <hr style="margin:12px 0;border:none;border-top:1px solid var(--line)">
+          ${isAdm ? `<div class="v66-card" style="background:#f0fdf4;border-color:#86efac">
+            <label style="font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;color:#166534">
+              <input type="checkbox" id="st_direct_mode" checked style="width:16px;height:16px">
+              <span>⚡ Ghi trực tiếp vào CSDL + Drive ngay (không qua bước kiểm duyệt)</span>
+            </label>
+            <div class="row" style="margin-top:6px;gap:14px;flex-wrap:wrap">
+              <label style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="st_sync_main" checked> Nối vào S2/S3/S5/S6</label>
+              <label style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="st_sync_pk" checked> Đồng bộ phân kỳ 2026–2030</label>
+              <label style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="st_lock_ky"> Khóa kỳ tháng này đối với CĐT</label>
+            </div>
+          </div>` : ''}
+          <div style="margin-top:10px">
+            <button class="pri" type="button" id="st_submit_btn" style="padding:10px 18px;font-weight:700">${isAdm ? '⚡ Lưu &amp; Đồng bộ trực tiếp vào CSDL + Drive' : '📤 Gửi vào Hàng đợi duyệt (CHO_DUYET_BAO_CAO)'}</button>
             <div id="st_msg" class="note" style="margin-top:8px;font-weight:700"></div>
           </div>
         </div>`;
@@ -5086,16 +5102,35 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
   function renderStaffBlocks(){
     const host = document.getElementById('st_blks_wrap');
     if(!host) return;
+    const isAdm = (V66.role === 'admin');
     host.innerHTML = V66.stBlocks.map((b, i) => `<div class="v66-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b>Khối / Tòa #${i+1}</b>
+        ${V66.stBlocks.length > 1 ? `<button class="sm" type="button" data-sb-del="${i}">🗑️ Bỏ khối</button>` : ''}
+      </div>
       <div class="v66-grid">
-        <div><label>Tên khối</label><input value="${esc6(b.khoi)}" data-sb="${i}" data-f="khoi"></div>
-        <div class="row" style="margin:0;gap:6px"><div style="flex:1"><label>Số căn</label><input type="number" value="${b.so_can||0}" data-sb="${i}" data-f="so_can"></div><div style="width:95px"><label>Loại</label><select data-sb="${i}" data-f="loai_can"><option value="Bán"${b.loai_can!=='Thuê'?' selected':''}>Bán</option><option value="Thuê"${b.loai_can==='Thuê'?' selected':''}>Thuê</option></select></div></div>
+        <div><label>Tên khối *</label><input value="${esc6(b.khoi)}" data-sb="${i}" data-f="khoi" placeholder="VD: Block B1 - Phần để bán"></div>
+        <div class="row" style="margin:0;gap:6px"><div style="flex:1"><label>Số căn *</label><input type="number" value="${b.so_can||0}" data-sb="${i}" data-f="so_can"></div><div style="width:95px"><label>Loại</label><select data-sb="${i}" data-f="loai_can"><option value="Bán"${b.loai_can!=='Thuê'?' selected':''}>Bán</option><option value="Thuê"${b.loai_can==='Thuê'?' selected':''}>Thuê</option></select></div></div>
         <div><label>KC Dự kiến</label><input type="date" value="${esc6(b.kc_dk||'')}" data-sb="${i}" data-f="kc_dk"></div>
         <div><label>KC Thực tế</label><input type="date" value="${esc6(b.kc_tt||'')}" data-sb="${i}" data-f="kc_tt"></div>
         <div><label>Cất nóc Dự kiến</label><input type="date" value="${esc6(b.cn_dk||'')}" data-sb="${i}" data-f="cn_dk"></div>
         <div><label>Cất nóc Thực tế</label><input type="date" value="${esc6(b.cn_tt||'')}" data-sb="${i}" data-f="cn_tt"></div>
+        ${isAdm ? `<div><label>Hạn QĐ CTĐT (Cột G)</label><input type="date" value="${esc6(b.cn_qd||'')}" data-sb="${i}" data-f="cn_qd"></div>
+        <div><label>Hạn CN TP yêu cầu (Cột P)</label><input type="date" value="${esc6(b.han_tp||'')}" data-sb="${i}" data-f="han_tp"></div>` : ''}
         <div><label>Tiến độ thi công</label><textarea rows="2" style="width:100%" data-sb="${i}" data-f="tien_do_note">${esc6(b.tien_do_note||'')}</textarea></div>
         <div><label>Vướng mắc riêng khối</label><textarea rows="2" style="width:100%" data-sb="${i}" data-f="vuong_mac_note">${esc6(b.vuong_mac_note||'')}</textarea></div>
+      </div>
+    </div>`).join('');
+  }
+
+  function renderStaffDocs(){
+    const host = document.getElementById('st_docs_list');
+    if(!host) return;
+    host.innerHTML = V66.stDocs.map((x, i) => `<div class="v66-card" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:7px 10px">
+      <div><b>${esc6(x.dLabel)}</b> · ${esc6(x.file.name)}${x.soHieu?(' · <i>'+esc6(x.soHieu)+'</i>'):''}</div>
+      <div class="row" style="margin:0;gap:10px;align-items:center">
+        <label style="font-size:12px;cursor:pointer"><input type="checkbox" data-sd-pub="${i}" ${x.isPublic?'checked':''}> Công khai Web App</label>
+        <button class="sm" type="button" data-sd-del="${i}">Bỏ</button>
       </div>
     </div>`).join('');
   }
@@ -5131,7 +5166,9 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
       <select data-si="${i}" data-f="khoi" style="width:auto">${blks.map(k=>`<option value="${esc6(k)}"${k===im.khoi?' selected':''}>${esc6(k)}</option>`).join('')}</select>
       <select data-si="${i}" data-f="hangMuc" style="width:auto">${hms.map(h=>`<option value="${esc6(h)}"${h===im.hangMuc?' selected':''}>${h||'-- Chọn hạng mục * --'}</option>`).join('')}</select>
       <input type="date" value="${esc6(im.captureDate)}" data-si="${i}" data-f="captureDate" style="width:auto">
+      <label style="font-size:12px;cursor:pointer"><input type="checkbox" data-si-pub="${i}" ${im.isPublic!==false?'checked':''}> Công khai App</label>
       <small>(${im.sizeKB} KB)</small>
+      <button class="sm" type="button" data-si-del="${i}">Bỏ</button>
     </div>`).join('');
   }
 
@@ -5144,18 +5181,20 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     btn.disabled = true; msg.textContent = '⏳ Đang tải tệp đính kèm & gửi phiếu...';
     try{
       const staged = { files:[], images:[], salesPdf:null };
+      const isDirect = (V66.role === 'admin') && document.getElementById('st_direct_mode') && document.getElementById('st_direct_mode').checked;
       for(let d=0;d<V66.stDocs.length;d++){
         const doc = V66.stDocs[d];
         const b64 = await new Promise((rs, rj) => { const r=new FileReader(); r.onerror=rj; r.onload=e=>rs(String(e.target.result).split(',')[1]); r.readAsDataURL(doc.file); });
         const u = await apiV66('v66_staff_upload_staging', { pid:V66.stPid, kind:'doc', dtype:doc.dtype, fileName:doc.file.name, mime:doc.file.type||'application/pdf', b64:b64 });
-        staged.files.push({ fileId:u.fileId, fileName:u.fileName, url:u.url, dtype:doc.dtype, dLabel:doc.dLabel, soHieu:doc.soHieu, sizeKB:u.sizeKB });
+        staged.files.push({ fileId:u.fileId, fileName:u.fileName, url:u.url, dtype:doc.dtype, dLabel:doc.dLabel, soHieu:doc.soHieu, sizeKB:u.sizeKB, keep:true, isPublic:!!doc.isPublic });
       }
       for(let m=0;m<V66.stImgs.length;m++){
         const im = V66.stImgs[m];
         const u = await apiV66('v66_staff_upload_staging', { pid:V66.stPid, kind:'img', itype:im.itype, khoi:im.khoi, hangMuc:im.hangMuc, captureDate:im.captureDate, seq:String(m+1), b64:im.b64 });
-        staged.images.push({ fileId:u.fileId, fileName:u.fileName, url:u.url, itype:im.itype, khoi:im.khoi, hangMuc:im.hangMuc, captureDate:im.captureDate, sizeKB:u.sizeKB });
+        staged.images.push({ fileId:u.fileId, fileName:u.fileName, url:u.url, itype:im.itype, khoi:im.khoi, hangMuc:im.hangMuc, captureDate:im.captureDate, sizeKB:u.sizeKB, keep:true, isPublic:(im.isPublic!==false) });
       }
-      const res = await apiV66('v66_staff_submit', {
+      const actionName = isDirect ? 'v66_staff_direct_apply' : 'v66_staff_submit';
+      const res = await apiV66(actionName, {
         pid: V66.stPid,
         ky_bao_cao: document.getElementById('st_ky').value || thisMonth6(),
         ngay_bao_cao: document.getElementById('st_ngay').value || todayIso6(),
@@ -5169,10 +5208,13 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
         },
         blocks: V66.stBlocks,
         sales: { enabled: false },
-        staging: staged
+        staging: staged,
+        syncMainSheets: document.getElementById('st_sync_main') ? document.getElementById('st_sync_main').checked : true,
+        runPhanKySync: document.getElementById('st_sync_pk') ? document.getElementById('st_sync_pk').checked : true,
+        lockPeriod: document.getElementById('st_lock_ky') ? document.getElementById('st_lock_ky').checked : false
       });
-      V66.stDocs = []; V66.stImgs = [];
-      msg.textContent = '✅ Đã gửi phiếu ' + res.ticketId + ' (Kỳ ' + res.ky + ') vào Hàng đợi duyệt! Chuyển sang mục 1 để kiểm tra và xác nhận.';
+      V66.stDocs = []; V66.stImgs = []; renderStaffDocs(); renderStaffImgs();
+      msg.textContent = isDirect ? res.message : ('✅ Đã gửi phiếu ' + res.ticketId + ' (Kỳ ' + res.ky + ') vào Hàng đợi duyệt! Chuyển sang mục 1 để kiểm tra và xác nhận.');
       await loadV66Dashboard(true);
     }catch(err){
       msg.textContent = '❌ ' + (err.message || err);
@@ -5262,16 +5304,23 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
 
     const stPick = e.target.closest && e.target.closest('[data-st-pick]');
     if(stPick){ loadStaffPrefill(stPick.dataset.stPick); return; }
-    if(e.target.id === 'st_add_blk'){ V66.stBlocks.push({ khoi:'', so_can:0, loai_can:'Bán', kc_dk:'', kc_tt:'', cn_dk:'', cn_tt:'', tien_do_note:'', vuong_mac_note:'' }); renderStaffBlocks(); return; }
+    if(e.target.id === 'st_add_blk'){ V66.stBlocks.push({ khoi:'', so_can:0, loai_can:'Bán', cn_qd:'', han_tp:'', kc_dk:'', kc_tt:'', cn_dk:'', cn_tt:'', tien_do_note:'', vuong_mac_note:'' }); renderStaffBlocks(); return; }
+    const sbDel = e.target.closest && e.target.closest('[data-sb-del]');
+    if(sbDel){ V66.stBlocks.splice(Number(sbDel.dataset.sbDel), 1); renderStaffBlocks(); return; }
     if(e.target.id === 'st_add_doc'){
       const inp = document.getElementById('st_dfile');
       if(!inp || !inp.files || !inp.files.length){ alert('Chọn tệp PDF/DOCX trước.'); return; }
       const f = inp.files[0], sel = document.getElementById('st_dtype');
-      V66.stDocs.push({ file:f, dtype:sel.value, dLabel:sel.options[sel.selectedIndex].text, soHieu:document.getElementById('st_dsh').value.trim() });
+      const defPub = (sel.value === 'THONG_BAO_MO_BAN' || sel.value === 'QD_CTDT' || sel.value === 'QUY_HOACH');
+      V66.stDocs.push({ file:f, dtype:sel.value, dLabel:sel.options[sel.selectedIndex].text, soHieu:document.getElementById('st_dsh').value.trim(), isPublic:defPub });
       inp.value = ''; document.getElementById('st_dsh').value = '';
-      document.getElementById('st_docs_list').innerHTML = V66.stDocs.map(x => '• ' + esc6(x.dLabel) + ': ' + esc6(x.file.name)).join('<br>');
+      renderStaffDocs();
       return;
     }
+    const sdDel = e.target.closest && e.target.closest('[data-sd-del]');
+    if(sdDel){ V66.stDocs.splice(Number(sdDel.dataset.sdDel), 1); renderStaffDocs(); return; }
+    const siDel = e.target.closest && e.target.closest('[data-si-del]');
+    if(siDel){ V66.stImgs.splice(Number(siDel.dataset.siDel), 1); renderStaffImgs(); return; }
     if(e.target.id === 'st_submit_btn'){ submitStaffReport(); return; }
 
     const pwdBtn = e.target.closest && e.target.closest('[data-pwd-act]');
@@ -5298,6 +5347,19 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     }
     if(e.target.dataset && e.target.dataset.si !== undefined){
       V66.stImgs[Number(e.target.dataset.si)][e.target.dataset.f] = e.target.value;
+      return;
+    }
+    if(e.target.dataset && e.target.dataset.sdPub !== undefined){
+      V66.stDocs[Number(e.target.dataset.sdPub)].isPublic = !!e.target.checked;
+      return;
+    }
+    if(e.target.dataset && e.target.dataset.siPub !== undefined){
+      V66.stImgs[Number(e.target.dataset.siPub)].isPublic = !!e.target.checked;
+      return;
+    }
+    if(e.target.id === 'st_direct_mode'){
+      const btn = document.getElementById('st_submit_btn');
+      if(btn) btn.textContent = e.target.checked ? '⚡ Lưu & Đồng bộ trực tiếp vào CSDL + Drive' : '📤 Gửi vào Hàng đợi duyệt (CHO_DUYET_BAO_CAO)';
       return;
     }
     if(e.target.id === 'st_img_in'){
