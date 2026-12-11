@@ -312,7 +312,7 @@ body:not(.is-staff) #cdttab{display:none!important}
 .v66-subbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .v66-diff{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px 12px;margin:8px 0}
 .v66-card{border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px;background:var(--card)}
-.v66-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:720px){.v66-grid{grid-template-columns:1fr}}
+.v66-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:720px){.v66-grid{grid-template-columns:1fr}}.v66-grid label{display:block;font-weight:600;font-size:12.5px;margin-bottom:4px;color:var(--tx)}.v66-grid input:not([type=checkbox]):not([type=radio]),.v66-grid select,.v66-grid textarea{width:100%;box-sizing:border-box}
 .v66-hint{font-size:11.5px;color:var(--mut);margin-top:2px}
 .pg-parent{cursor:pointer;transition:background .15s}.pg-parent:hover{background:rgba(30,127,140,.08)}.pg-parent.pg-single{cursor:default}.pg-parent.pg-single:hover{background:transparent}.pg-chev{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:4px;background:rgba(148,163,184,.18);font-size:11px;font-weight:700;vertical-align:middle;user-select:none}.pg-child td{background:rgba(148,163,184,.07);border-top:1px dashed var(--line);font-size:12.5px}.pg-child td:first-child{padding-left:28px}.pg-badge{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(30,127,140,.12);color:var(--acc);margin-left:4px}
 .v66-thumb{width:92px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
@@ -5319,7 +5319,7 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     const wrap = document.getElementById('v66_st_form_wrap');
     if(!wrap) return;
     wrap.hidden = false;
-    wrap.innerHTML = '<div class="box">⏳ Đang tải dữ liệu kỳ trước cho dự án <b>' + esc6(pid) + '</b>...</div>';
+    wrap.innerHTML = '<div class="box" style="background:#fffbeb;border:2px solid #f59e0b;color:#92400e;text-align:center;padding:22px"><b>⏳ Đang tải dữ liệu kỳ trước cho dự án ' + esc6(pid) + '...</b><div style="font-size:12.5px;margin-top:6px">Vui lòng đợi hệ thống đồng bộ xong dữ liệu từ CSDL (khoảng 3–5 giây), <b>chưa thao tác lúc này</b>.</div></div>';
     try{
       const res = await apiV66('v66_staff_prefill', { pid: pid });
       V66.stPid = pid;
