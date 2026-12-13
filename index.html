@@ -4826,7 +4826,7 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
   /* =========================================================================
    * MÔ-ĐUN QUẢN TRỊ BÁO CÁO ĐỊNH KỲ CĐT & DUYỆT TINH CHỌN (v6.6)
    * ========================================================================= */
-  const esc6 = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const esc6 = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');.replace(/'/g,'&#39;');
   const norm6 = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
   const todayIso6 = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
   const thisMonth6 = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
@@ -5209,15 +5209,26 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     const tot = ban + thue;
     const qdTot = parseInt6(inf.tong_can), qdBan = parseInt6(inf.can_ban), qdThue = parseInt6(inf.can_thue);
     const srcLbl = inf.sheet_nguon || 'S2/S3';
-    let bg = '#eff6ff', bd = '#93c5fd', fg = '#1e3a8a', stLine = 'CSDL chưa có mốc tổng căn QĐ gốc.';
+    const totalBlkCnt = (raw.blocks || []).length;
+    const selBlkCnt = incoming.length;
+    const splitDiff = (qdBan > 0 || qdThue > 0) && (ban !== qdBan || thue !== qdThue);
+    let bg = '#eff6ff', bd = '#93c5fd', fg = '#1e3a8a', stLine = 'CSDL chưa có mốc tổng căn NOXH theo QĐ gốc.';
     if(qdTot > 0){
       const diff = tot - qdTot;
-      if(diff === 0){ bg='#f0fdf4'; bd='#86efac'; fg='#166534'; stLine=`✅ Khớp 100% quy mô theo QĐ (${qdTot.toLocaleString('vi-VN')} căn).`; }
-      else { bg='#fffbeb'; bd='#fcd34d'; fg='#92400e'; stLine=`⚠️ Chênh lệch ${diff>0?'+':''}${diff.toLocaleString('vi-VN')} căn so với quy mô QĐ trên ${esc6(srcLbl)} (${qdTot.toLocaleString('vi-VN')} căn).`; }
+      if(diff === 0){
+        bg = splitDiff ? '#fffbeb' : '#f0fdf4';
+        bd = splitDiff ? '#fcd34d' : '#86efac';
+        fg = splitDiff ? '#92400e' : '#166534';
+        stLine = `✅ <b>Khớp 100% tổng quy mô số căn NOXH theo QĐ (${qdTot.toLocaleString('vi-VN')} căn)</b> — sẵn sàng duyệt vào CSDL.` +
+          (splitDiff ? `<br>ℹ️ Lưu ý cơ cấu Bán/Thuê đang chọn (${ban.toLocaleString('vi-VN')}B / ${thue.toLocaleString('vi-VN')}T) khác QĐ (${qdBan.toLocaleString('vi-VN')}B / ${qdThue.toLocaleString('vi-VN')}T).` : '');
+      } else {
+        bg = '#fef2f2'; bd = '#f87171'; fg = '#991b1b';
+        stLine = `⚠️ <b>CẢNH BÁO LỆCH QUY MÔ NOXH (${diff>0?'+':''}${diff.toLocaleString('vi-VN')} căn so với QĐ ${esc6(srcLbl)}: ${qdTot.toLocaleString('vi-VN')} căn)!</b> Hãy tick / bỏ tick các khối bên dưới (bỏ chọn khối Thương mại hoặc khối trùng nếu có) để tổng khớp đúng quy mô NOXH trước khi duyệt.`;
+      }
     }
     const qdSub = (qdBan > 0 || qdThue > 0) ? ` (QĐ: ${qdBan.toLocaleString('vi-VN')} Bán · ${qdThue.toLocaleString('vi-VN')} Thuê)` : '';
-    box.innerHTML = `<div style="padding:8px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};color:${fg};font-size:12.5px">
-      📊 <b>Đối chiếu tổng số căn các khối được chọn:</b> <b>${tot.toLocaleString('vi-VN')} căn</b> (${ban.toLocaleString('vi-VN')} Bán · ${thue.toLocaleString('vi-VN')} Thuê) / <b>Quy mô QĐ ${esc6(srcLbl)}: ${qdTot?qdTot.toLocaleString('vi-VN')+' căn':'Chưa rõ'}</b>${qdSub}<br>${stLine}
+    box.innerHTML = `<div style="padding:9px 11px;border-radius:8px;background:${bg};border:1.5px solid ${bd};color:${fg};font-size:12.5px;line-height:1.45">
+      📊 <b>Admin đang chọn ${selBlkCnt}/${totalBlkCnt} khối:</b> <b>${tot.toLocaleString('vi-VN')} căn</b> (${ban.toLocaleString('vi-VN')} Bán · ${thue.toLocaleString('vi-VN')} Thuê) / <b>Quy mô NOXH QĐ ${esc6(srcLbl)}: ${qdTot?qdTot.toLocaleString('vi-VN')+' căn':'Chưa rõ'}</b>${qdSub}<br>${stLine}
     </div>`;
 
     const hintEl = document.getElementById('v66_stale_blocks_hint');
@@ -5301,16 +5312,48 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     if(!d) return;
     const btn = document.getElementById('v66_btn_approve_go');
     const msg = document.getElementById('v66_act_msg');
-    if(!confirm('Xác nhận đẩy các mục đã chọn vào CSDL gốc + Drive và KHÓA kỳ báo cáo ' + d.ticket.ky + '?')) return;
-    btn.disabled = true; btn.textContent = '⏳ Đang đồng bộ (LockService)...';
-    if(msg) msg.textContent = '';
-
     const raw = d.raw || {}, sf = d.staging || { files:[], images:[], salesPdf:null };
     const blocksOut = (raw.blocks || []).map((b, idx) => {
       const cb = document.querySelector(`.v66-blk-keep[data-idx="${idx}"]`);
       const cnConf = document.querySelector(`.v66-blk-cn-confirm[data-idx="${idx}"]`);
       return Object.assign({}, b, { keep: cb ? cb.checked : true, confirmCatNoc: !!(cnConf && cnConf.checked) });
     });
+
+    // Đối chiếu tổng số căn NOXH của các khối Admin tick chọn trước khi đồng ý ghi vào CSDL
+    const keptBlks = blocksOut.filter(b => b.keep !== false);
+    let selBan = 0, selThue = 0;
+    keptBlks.forEach(b => {
+      const cb = (b.can_ban !== undefined) ? (Number(b.can_ban)||0) : (b.loai_can!=='Thuê' ? (Number(b.so_can)||0) : 0);
+      const ct = (b.can_thue !== undefined) ? (Number(b.can_thue)||0) : (b.loai_can==='Thuê' ? (Number(b.so_can)||0) : 0);
+      selBan += cb; selThue += ct;
+    });
+    const selTot = selBan + selThue;
+    const infAp = (d.current && d.current.info) ? d.current.info : {};
+    const qdTotAp = parseInt6(infAp.tong_can), qdBanAp = parseInt6(infAp.can_ban), qdThueAp = parseInt6(infAp.can_thue);
+    const srcAp = infAp.sheet_nguon || 'S2/S3';
+
+    if(blocksOut.length > 0 && keptBlks.length === 0){
+      if(!confirm('⚠️ Bạn đang BỎ CHỌN toàn bộ ' + blocksOut.length + ' khối trong phiếu (không cập nhật TIEN_DO_KHOI).\n\nVẫn tiếp tục duyệt các mục còn lại và KHÓA kỳ ' + d.ticket.ky + '?')) return;
+    } else if(qdTotAp > 0 && selTot !== qdTotAp){
+      const diffAp = selTot - qdTotAp;
+      const warnMsg =
+        '⚠️ CẢNH BÁO CHÊNH LỆCH QUY MÔ SỐ CĂN NOXH!\n\n' +
+        '• Số khối đang tick chọn: ' + keptBlks.length + '/' + blocksOut.length + ' khối\n' +
+        '• Tổng số căn đang chọn: ' + selTot.toLocaleString('vi-VN') + ' căn (' + selBan.toLocaleString('vi-VN') + ' Bán · ' + selThue.toLocaleString('vi-VN') + ' Thuê)\n' +
+        '• Quy mô NOXH theo QĐ ' + srcAp + ': ' + qdTotAp.toLocaleString('vi-VN') + ' căn' + ((qdBanAp||qdThueAp)?(' (' + qdBanAp.toLocaleString('vi-VN') + ' Bán · ' + qdThueAp.toLocaleString('vi-VN') + ' Thuê)'):'') + '\n' +
+        '• Chênh lệch: ' + (diffAp > 0 ? '+' : '') + diffAp.toLocaleString('vi-VN') + ' căn\n\n' +
+        '👉 Bấm [Hủy] để kiểm tra và bỏ tick khối thừa (VD: khối Thương mại) cho khớp quy mô NOXH.\n' +
+        '👉 Bấm [OK] nếu xác nhận VẪN ĐỒNG Ý ghi số liệu chênh lệch này vào CSDL gốc và KHÓA kỳ ' + d.ticket.ky + '.';
+      if(!confirm(warnMsg)) return;
+    } else {
+      const splitWarn = ((qdBanAp > 0 || qdThueAp > 0) && (selBan !== qdBanAp || selThue !== qdThueAp))
+        ? ('\n(Lưu ý: Tổng khớp ' + selTot.toLocaleString('vi-VN') + ' căn NOXH, nhưng cơ cấu Bán/Thuê đang là ' + selBan.toLocaleString('vi-VN') + '/' + selThue.toLocaleString('vi-VN') + ' so với QĐ ' + qdBanAp.toLocaleString('vi-VN') + '/' + qdThueAp.toLocaleString('vi-VN') + ')')
+        : '';
+      if(!confirm('✅ Đang chọn ' + keptBlks.length + '/' + blocksOut.length + ' khối (' + selTot.toLocaleString('vi-VN') + ' căn NOXH).' + splitWarn + '\n\nXác nhận đẩy các mục đã chọn vào CSDL gốc + Drive và KHÓA kỳ báo cáo ' + d.ticket.ky + '?')) return;
+    }
+
+    btn.disabled = true; btn.textContent = '⏳ Đang đồng bộ (LockService)...';
+    if(msg) msg.textContent = '';
     const filesOut = (sf.files || []).map((f, idx) => {
       const k = document.querySelector(`.v66-doc-keep[data-idx="${idx}"]`);
       const pb = document.querySelector(`.v66-doc-pub[data-idx="${idx}"]`);
@@ -5559,7 +5602,9 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     const host = document.getElementById('st_imgs_list');
     if(!host) return;
     const hms = ['','Giải phóng mặt bằng','Ép cọc - Móng hầm','Thi công phần thân','Cất nóc','Hoàn thiện','Hạ tầng kỹ thuật','Đã bàn giao','Phối cảnh 3D','Khác'];
-    const blks = ['Toàn dự án'].concat(V66.stBlocks.map(b => b.khoi).filter(Boolean));
+    const seenB = { 'toàn dự án': true };
+    const blks = ['Toàn dự án'];
+    V66.stBlocks.forEach(b => { const k = String(b && b.khoi || '').trim(); if(k && !seenB[k.toLowerCase()]){ seenB[k.toLowerCase()] = true; blks.push(k); } });
     host.innerHTML = V66.stImgs.map((im, i) => `<div class="v66-card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
       <img class="v66-thumb" src="${im.preview}">
       <select data-si="${i}" data-f="itype" style="width:auto"><option value="THUCTE"${im.itype==='THUCTE'?' selected':''}>Ảnh thực tế</option><option value="3D"${im.itype==='3D'?' selected':''}>Ảnh 3D</option></select>
@@ -5577,6 +5622,20 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     const msg = document.getElementById('st_msg');
     for(let i=0;i<V66.stImgs.length;i++){
       if(!V66.stImgs[i].hangMuc){ msg.textContent = '❌ Ảnh #' + (i+1) + ' chưa chọn Hạng mục thi công.'; return; }
+    }
+    const isDirectCheck = (V66.role === 'admin') && document.getElementById('st_direct_mode') && document.getElementById('st_direct_mode').checked;
+    if(isDirectCheck){
+      let stBan = 0, stThue = 0;
+      (V66.stBlocks || []).forEach(b => {
+        stBan += (b.can_ban !== undefined) ? (Number(b.can_ban)||0) : (b.loai_can!=='Thuê' ? (Number(b.so_can)||0) : 0);
+        stThue += (b.can_thue !== undefined) ? (Number(b.can_thue)||0) : (b.loai_can==='Thuê' ? (Number(b.so_can)||0) : 0);
+      });
+      const stTot = stBan + stThue;
+      const qdTotSt = parseInt6(V66.stPrefill && V66.stPrefill.info && V66.stPrefill.info.tong_can);
+      if(qdTotSt > 0 && stTot !== qdTotSt){
+        const diffSt = stTot - qdTotSt;
+        if(!confirm('⚠️ CẢNH BÁO CHÊNH LỆCH QUY MÔ NOXH!\n\n• Tổng số căn đang nhập (' + (V66.stBlocks||[]).length + ' khối): ' + stTot.toLocaleString('vi-VN') + ' căn (' + stBan.toLocaleString('vi-VN') + ' Bán · ' + stThue.toLocaleString('vi-VN') + ' Thuê)\n• Quy mô NOXH theo QĐ: ' + qdTotSt.toLocaleString('vi-VN') + ' căn (chênh ' + (diffSt>0?'+':'') + diffSt.toLocaleString('vi-VN') + ' căn)\n\nBấm [Hủy] để rà soát lại các khối, hoặc [OK] để xác nhận vẫn ghi trực tiếp vào CSDL?')) return;
+      }
     }
     btn.disabled = true; msg.textContent = '⏳ Đang tải tệp đính kèm & gửi phiếu...';
     try{
@@ -5733,9 +5792,9 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
 
     const stPick = e.target.closest && e.target.closest('[data-st-pick]');
     if(stPick){ loadStaffPrefill(stPick.dataset.stPick); return; }
-    if(e.target.id === 'st_add_blk'){ V66.stBlocks.push({ khoi:'', can_ban:0, can_thue:0, so_can:0, loai_can:'Bán', cn_qd:'', han_tp:'', kc_dk:'', kc_tt:'', cn_dk:'', cn_tt:'', confirmCatNoc:false, tien_do_note:'', vuong_mac_note:'' }); renderStaffBlocks(); return; }
+    if(e.target.id === 'st_add_blk'){ V66.stBlocks.push({ khoi:'', can_ban:0, can_thue:0, so_can:0, loai_can:'Bán', cn_qd:'', han_tp:'', kc_dk:'', kc_tt:'', cn_dk:'', cn_tt:'', confirmCatNoc:false, tien_do_note:'', vuong_mac_note:'' }); renderStaffBlocks(); if(V66.stImgs.length) renderStaffImgs(); return; }
     const sbDel = e.target.closest && e.target.closest('[data-sb-del]');
-    if(sbDel){ V66.stBlocks.splice(Number(sbDel.dataset.sbDel), 1); const rcb = document.getElementById('st_replace_blocks'); if(rcb) rcb.checked = true; renderStaffBlocks(); return; }
+    if(sbDel){ V66.stBlocks.splice(Number(sbDel.dataset.sbDel), 1); const rcb = document.getElementById('st_replace_blocks'); if(rcb) rcb.checked = true; renderStaffBlocks(); if(V66.stImgs.length) renderStaffImgs(); return; }
     if(e.target.id === 'st_add_doc'){
       const inp = document.getElementById('st_dfile');
       if(!inp || !inp.files || !inp.files.length){ alert('Chọn tệp PDF/DOCX trước.'); return; }
@@ -5771,9 +5830,15 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     if(e.target && e.target.dataset && e.target.dataset.sb !== undefined){
       const i = Number(e.target.dataset.sb), f = e.target.dataset.f;
       if(f === 'can_ban' || f === 'can_thue' || f === 'khoi'){
+        const oldK = (f === 'khoi') ? String(V66.stBlocks[i].khoi || '').trim() : '';
         V66.stBlocks[i][f] = (f === 'khoi') ? e.target.value : Math.max(0, Number(e.target.value)||0);
         V66.stBlocks[i].so_can = (Number(V66.stBlocks[i].can_ban)||0) + (Number(V66.stBlocks[i].can_thue)||0);
         updateStaffSumBar();
+        if(f === 'khoi' && V66.stImgs.length){
+          const newK = String(e.target.value || '').trim();
+          if(oldK && oldK !== 'Toàn dự án' && oldK !== newK){ V66.stImgs.forEach(im => { if(String(im.khoi||'').trim() === oldK) im.khoi = newK || 'Toàn dự án'; }); }
+          renderStaffImgs();
+        }
       }
     }
   });
