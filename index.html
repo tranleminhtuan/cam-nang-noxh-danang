@@ -1477,7 +1477,7 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     $('ov_rep_tb').innerHTML = rHtml;
 
     // Helpers nhận diện dự án nằm trên địa bàn từ 02 phường/xã trở lên (tách thống kê riêng, không cộng trùng)
-    const isMultiWard = w => /(\s+và\s+|,|;|\/|liên\s+(?:phường|xã))/i.test(String(w || ''));
+    const isMultiWard = w => /(\s+và\s+|,|;|\/|\bliên\s+(?:phường|xã))/i.test(String(w || ''));
 
     // Ward density aggregation (tách bạch S2 thực tế vs S3/S3_QH dự kiến, và tách riêng nhóm Liên phường/xã)
     const wMap = {}, mwMap = {};
@@ -1988,7 +1988,35 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
   }
 
   /* Render Chi tiết dự án: phân biệt Quy mô (S2) vs Quy hoạch (S3), Gallery 3D / Thực tế, Cảnh báo chỉ cho thuê */
-  let galTab = '3d';
+  let galTab = 'real';
+  let galLastProjId = '';
+  function buildRealGalleryData(rawImgs){
+    const arr = Array.isArray(rawImgs) ? rawImgs : [];
+    const byM = {};
+    const legacy = [];
+    arr.forEach(im => {
+      if(!im || !im.url) return;
+      const ym = String(im.month || '').trim();
+      if(/^\d{4}-\d{2}$/.test(ym)){
+        if(!byM[ym]) byM[ym] = [];
+        byM[ym].push(im);
+      } else {
+        legacy.push(im);
+      }
+    });
+    const top3 = Object.keys(byM).sort((a,b)=>b.localeCompare(a)).slice(0, 3);
+    const flat = [];
+    const groups = [];
+    top3.forEach(ym => {
+      const items = byM[ym].map(im => { const idx = flat.length; flat.push(im); return { im, idx }; });
+      groups.push({ label: '📅 Tháng ' + ym.split('-').reverse().join('/') + ' (' + items.length + ' ảnh)', items });
+    });
+    if(top3.length < 3 && legacy.length){
+      const items = legacy.map(im => { const idx = flat.length; flat.push(im); return { im, idx }; });
+      groups.push({ label: top3.length ? ('📂 Ảnh đã cập nhật trước đó (' + items.length + ' ảnh)') : '', items });
+    }
+    return { flat, groups };
+  }
   function parsePlanFields(p){
     const qh = Object.assign({
       ten_qh: '', ky_hieu_o: '', dien_tich: p.dientich ? (p.dientich + ' ha') : '',
@@ -2041,6 +2069,12 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     return '';
   }
   function renderPDetail(p){
+    if(p && p.id !== galLastProjId){
+      galLastProjId = p.id;
+      const hasReal0 = (p.imgReal || []).length > 0;
+      const has3d0 = (p.img3d || []).length > 0;
+      galTab = (!hasReal0 && has3d0) ? '3d' : 'real';
+    }
     const w = $('pdetail');
     const scopeVal = (p.diaban || '').includes('Quảng Nam') ? 'Quảng Nam cũ (trước hợp nhất)' : 'Đà Nẵng cũ (trước hợp nhất)';
     const grpMeta = p.group === 's2'
@@ -2167,10 +2201,18 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
         </div>
       </div>`;
 
-    const imgs = galTab === '3d' ? (p.img3d || []) : (p.imgReal || []);
-    const galBody = imgs.length
-      ? `<div class="gal-grid">${imgs.map((im,i)=>`<div class="gal-item" data-idx="${i}"><img src="${esc(im.url)}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(im.cap||'Ảnh dự án')}"><div class="gal-cap">${esc(im.cap||(galTab==='3d'?'Phối cảnh 3D':'Ảnh thực tế'))}</div></div>`).join('')}</div>`
-      : `<div class="gal-empty">Chưa cập nhật ${galTab==='3d'?'hình ảnh phối cảnh 3D':'hình ảnh thực tế thi công'} cho dự án này trong CSDL.</div>`;
+    const realGal = buildRealGalleryData(p.imgReal || []);
+    const imgs = galTab === '3d' ? (p.img3d || []) : realGal.flat;
+    let galBody = '';
+    if(galTab === 'real'){
+      galBody = realGal.groups.length
+        ? realGal.groups.map(g => `${g.label ? `<div style="font-size:12.5px;font-weight:700;color:var(--acc);margin:10px 0 4px">${esc(g.label)}</div>` : ''}<div class="gal-grid">${g.items.map(it=>`<div class="gal-item" data-idx="${it.idx}"><img src="${esc(it.im.url)}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(it.im.cap||'Ảnh thực tế')}"><div class="gal-cap">${esc(it.im.cap||'Ảnh thực tế')}</div></div>`).join('')}</div>`).join('')
+        : `<div class="gal-empty">Chưa cập nhật hình ảnh thực tế thi công cho dự án này trong CSDL.</div>`;
+    } else {
+      galBody = imgs.length
+        ? `<div class="gal-grid">${imgs.map((im,i)=>`<div class="gal-item" data-idx="${i}"><img src="${esc(im.url)}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(im.cap||'Phối cảnh 3D')}"><div class="gal-cap">${esc(im.cap||'Phối cảnh 3D')}</div></div>`).join('')}</div>`
+        : `<div class="gal-empty">Chưa cập nhật hình ảnh phối cảnh 3D cho dự án này trong CSDL.</div>`;
+    }
 
     w.innerHTML = `
       <div class="row" style="margin-top:0;justify-content:space-between">
@@ -2273,10 +2315,10 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
       ${unifiedCardHtml}
       <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
         <div class="row" style="margin-top:0;justify-content:space-between">
-          <h3 style="margin:0">🖼️ Hình ảnh phối cảnh 3D & Thực tế thi công</h3>
+          <h3 style="margin:0">🖼️ Hình ảnh Thực tế thi công &amp; Phối cảnh 3D</h3>
           <div class="chips" style="margin-top:0" id="gal_tabs">
+            <button class="chip ${galTab==='real'?'on':''}" data-gt="real">Ảnh thực tế thi công (${realGal.flat.length})</button>
             <button class="chip ${galTab==='3d'?'on':''}" data-gt="3d">Phối cảnh 3D (${(p.img3d||[]).length})</button>
-            <button class="chip ${galTab==='real'?'on':''}" data-gt="real">Ảnh thực tế thi công (${(p.imgReal||[]).length})</button>
           </div>
         </div>
         ${galBody}
@@ -2398,7 +2440,17 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     return s;
   }
   function splitLinks(s){
-    return String(s || '').split(/[\n;|]+/).map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x)).map(u=>({url:toDirectImgUrl(u), rawUrl:u, cap:'Ảnh từ CSDL NOXH'}));
+    return String(s || '').split(/[\n;|]+/).map(x=>x.trim()).filter(Boolean).map(part=>{
+      const m = part.match(/^\[(\d{4}-\d{2})\]\s*(https?:\/\/\S+)/i);
+      if(m){
+        const ym = m[1], u = m[2];
+        const vnM = ym.split('-').reverse().join('/');
+        return { url:toDirectImgUrl(u), rawUrl:u, month:ym, cap:'Ảnh thực tế · Tháng ' + vnM };
+      }
+      const u = part.match(/^https?:\/\/\S+/i);
+      if(u) return { url:toDirectImgUrl(u[0]), rawUrl:u[0], month:'', cap:'Ảnh từ CSDL NOXH' };
+      return null;
+    }).filter(Boolean);
   }
   function parseCoordDN(rawVal, isLat){
     if(rawVal === '' || rawVal === null || rawVal === undefined) return NaN;
@@ -5013,11 +5065,25 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
             <div style="margin-top:3px"><b>CĐT gửi mới:</b> Tiến độ: <b>${esc6(newTdNote||'—')}</b> | Vướng mắc: <b>${esc6(newVmNote||'—')}</b></div>
           </div>`
         : `<div style="font-size:12.5px;margin-top:6px"><b>Tiến độ khối:</b> ${esc6(newTdNote||'—')} | <b>Vướng mắc khối:</b> ${esc6(newVmNote||'—')}</div>`;
+      const quickEditCanHtml = (isPending && isAdmin && !ob.xac_nhan)
+        ? `<div class="v66-blk-edit-row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 0 8px;padding:6px 8px;border-radius:6px;background:#f8fafc;border:1px solid var(--line);font-size:12.5px">
+            <span style="font-weight:700;color:var(--acc)">✏️ Chỉnh nhanh số căn (nếu CĐT nhập nhầm):</span>
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:600">Để bán:
+              <input type="number" min="0" step="1" class="v66-blk-ban" data-idx="${idx}" data-orig="${cb}" value="${cb}" style="width:82px;padding:3px 6px;font-weight:700;background:#fff;color:#0f172a">
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:600">Cho thuê:
+              <input type="number" min="0" step="1" class="v66-blk-thue" data-idx="${idx}" data-orig="${ct}" value="${ct}" style="width:82px;padding:3px 6px;font-weight:700;background:#fff;color:#0f172a">
+            </label>
+            <span class="v66-blk-tot-lbl" data-idx="${idx}" style="font-weight:700;color:#0f172a">Tổng: ${(cb+ct).toLocaleString('vi-VN')} căn</span>
+            <span class="v66-blk-adm-badge" data-idx="${idx}" hidden style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700">✏️ Admin đã chỉnh</span>
+          </div>`
+        : (ob.xac_nhan ? `<div style="font-size:12px;color:#166534;margin:0 0 6px">🔒 Khối đã xác nhận cất nóc — khóa chỉnh sửa số căn gốc.</div>` : '');
       return `<div class="v66-card" style="${cardBorder}">
         <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;margin-bottom:6px;flex-wrap:wrap">
           <input type="checkbox" class="v66-blk-keep" data-idx="${idx}" checked style="width:16px;height:16px">
           <span>${esc6(nb.khoi||'Toàn dự án')} (${canTxt}) ${statusPill}${canDiffBadge}</span>
         </label>
+        ${quickEditCanHtml}
         <div class="v66-grid" style="font-size:12.5px">
           <div><b>Kỳ cũ (CSDL):</b> KC DK: ${esc6(ob.kc_dk||'—')} · KC TT: ${esc6(ob.kc_tt||'—')} · CN DK: ${esc6(ob.cn_dk||'—')} · CN TT: ${esc6(ob.cn_tt||'—')}<br><b>Cảnh báo trước:</b> ${fmtAl(bp.alertsBefore)||'—'}</div>
           <div style="background:#fffbeb;padding:6px 8px;border-radius:6px"><b>CĐT gửi mới:</b> ${newDatesHtml}<br><b>Dự báo sau duyệt:</b> ${fmtAl(bp.alertsAfter)}</div>
@@ -5190,21 +5256,37 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     return base + '||' + (isTh ? 'thue' : 'ban');
   }
 
+  function getApproveBlockCounts(idx, b){
+    const origBan = (b && b.can_ban !== undefined) ? Math.max(0, Number(b.can_ban)||0) : ((b && b.loai_can!=='Thuê') ? Math.max(0, Number(b.so_can)||0) : 0);
+    const origThue = (b && b.can_thue !== undefined) ? Math.max(0, Number(b.can_thue)||0) : ((b && b.loai_can==='Thuê') ? Math.max(0, Number(b.so_can)||0) : 0);
+    const inB = document.querySelector(`.v66-blk-ban[data-idx="${idx}"]`);
+    const inT = document.querySelector(`.v66-blk-thue[data-idx="${idx}"]`);
+    const ban = inB ? Math.max(0, Number(inB.value)||0) : origBan;
+    const thue = inT ? Math.max(0, Number(inT.value)||0) : origThue;
+    return { ban, thue, origBan, origThue, edited: (ban !== origBan || thue !== origThue) };
+  }
+
   function updateApproveBlockSumBar(){
     const box = document.getElementById('v66_approve_sum_bar');
     const d = V66.curDetail;
     if(!box || !d) return;
     const raw = d.raw || {}, cur = d.current || {}, inf = cur.info || {};
+    const admMeta = d.adminMeta || {};
     const curBlocks = cur.blocks || [];
-    const incoming = (raw.blocks || []).filter((b, idx) => {
+    const incoming = [];
+    let ban = 0, thue = 0, editedCnt = 0;
+    (raw.blocks || []).forEach((b, idx) => {
       const cb = document.querySelector(`.v66-blk-keep[data-idx="${idx}"]`);
-      return cb ? cb.checked : true;
-    });
-    let ban = 0, thue = 0;
-    incoming.forEach(b => {
-      const cb = (b.can_ban !== undefined) ? (Number(b.can_ban)||0) : (b.loai_can!=='Thuê' ? (Number(b.so_can)||0) : 0);
-      const ct = (b.can_thue !== undefined) ? (Number(b.can_thue)||0) : (b.loai_can==='Thuê' ? (Number(b.so_can)||0) : 0);
-      ban += cb; thue += ct;
+      if(cb && !cb.checked) return;
+      const cnt = getApproveBlockCounts(idx, b);
+      ban += cnt.ban; thue += cnt.thue;
+      if(cnt.edited) editedCnt++;
+      incoming.push(Object.assign({}, b, {
+        can_ban: cnt.ban,
+        can_thue: cnt.thue,
+        so_can: cnt.ban + cnt.thue,
+        loai_can: (cnt.ban > 0 && cnt.thue > 0) ? 'Bán + Thuê' : (cnt.thue > 0 ? 'Thuê' : 'Bán')
+      }));
     });
     const tot = ban + thue;
     const qdTot = parseInt6(inf.tong_can), qdBan = parseInt6(inf.can_ban), qdThue = parseInt6(inf.can_thue);
@@ -5212,37 +5294,56 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     const totalBlkCnt = (raw.blocks || []).length;
     const selBlkCnt = incoming.length;
     const splitDiff = (qdBan > 0 || qdThue > 0) && (ban !== qdBan || thue !== qdThue);
+    const zeroRentWarn = (thue === 0 && (qdThue > 0 || !!admMeta.inSheetS6));
     let bg = '#eff6ff', bd = '#93c5fd', fg = '#1e3a8a', stLine = 'CSDL chưa có mốc tổng căn NOXH theo QĐ gốc.';
+    const splitExtra = (splitDiff || zeroRentWarn)
+      ? (`<br>⚠️ <b>Lưu ý cơ cấu Bán/Thuê:</b> Đang chọn <b>${ban.toLocaleString('vi-VN')} Bán / ${thue.toLocaleString('vi-VN')} Thuê</b> khác QĐ gốc (${qdBan.toLocaleString('vi-VN')}B / ${qdThue.toLocaleString('vi-VN')}T). Quy mô Bán/Thuê gốc trên <b>${esc6(srcLbl)}</b> vẫn giữ nguyên theo QĐ cũ (chỉ 10 cột phân kỳ 2026–2030 cập nhật theo khối mới); nếu đã có QĐ điều chỉnh cơ cấu, hãy chạy Smart OCR ở mục E.`
+        + (zeroRentWarn ? `<br>🚨 <b>Tổng căn Cho thuê đang về 0${admMeta.inSheetS6 ? ' — Dự án hiện có tên trên sheet S6 (Cho thuê)' : ''}:</b> Cần rà soát trạng thái theo dõi trên <b>sheet S6</b> và biến động giảm chỉ tiêu nhà ở cho thuê NQ 303 sau khi duyệt.` : ''))
+      : '';
     if(qdTot > 0){
       const diff = tot - qdTot;
       if(diff === 0){
-        bg = splitDiff ? '#fffbeb' : '#f0fdf4';
-        bd = splitDiff ? '#fcd34d' : '#86efac';
-        fg = splitDiff ? '#92400e' : '#166534';
-        stLine = `✅ <b>Khớp 100% tổng quy mô số căn NOXH theo QĐ (${qdTot.toLocaleString('vi-VN')} căn)</b> — sẵn sàng duyệt vào CSDL.` +
-          (splitDiff ? `<br>ℹ️ Lưu ý cơ cấu Bán/Thuê đang chọn (${ban.toLocaleString('vi-VN')}B / ${thue.toLocaleString('vi-VN')}T) khác QĐ (${qdBan.toLocaleString('vi-VN')}B / ${qdThue.toLocaleString('vi-VN')}T).` : '');
+        bg = (splitDiff || zeroRentWarn) ? '#fffbeb' : '#f0fdf4';
+        bd = (splitDiff || zeroRentWarn) ? '#fcd34d' : '#86efac';
+        fg = (splitDiff || zeroRentWarn) ? '#92400e' : '#166534';
+        stLine = `✅ <b>Khớp 100% tổng quy mô số căn NOXH theo QĐ (${qdTot.toLocaleString('vi-VN')} căn)</b> — sẵn sàng duyệt vào CSDL.` + splitExtra;
       } else {
         bg = '#fef2f2'; bd = '#f87171'; fg = '#991b1b';
-        stLine = `⚠️ <b>CẢNH BÁO LỆCH QUY MÔ NOXH (${diff>0?'+':''}${diff.toLocaleString('vi-VN')} căn so với QĐ ${esc6(srcLbl)}: ${qdTot.toLocaleString('vi-VN')} căn)!</b> Hãy tick / bỏ tick các khối bên dưới (bỏ chọn khối Thương mại hoặc khối trùng nếu có) để tổng khớp đúng quy mô NOXH trước khi duyệt.`;
+        stLine = `⚠️ <b>CẢNH BÁO LỆCH QUY MÔ NOXH (${diff>0?'+':''}${diff.toLocaleString('vi-VN')} căn so với QĐ ${esc6(srcLbl)}: ${qdTot.toLocaleString('vi-VN')} căn)!</b> Hãy sửa trực tiếp ô <b>Để bán / Cho thuê</b> trên từng khối bên dưới hoặc bỏ tick khối Thương mại/khối trùng để tổng khớp đúng quy mô NOXH trước khi duyệt.` + splitExtra;
       }
+    } else if(splitExtra){
+      stLine += splitExtra;
     }
+    const editedLine = editedCnt > 0 ? `<br>✏️ <b>Admin đã hiệu chỉnh nhanh số căn trên ${editedCnt} khối</b> so với bản CĐT gửi (số mới sẽ được ghi thẳng vào TIEN_DO_KHOI).` : '';
     const qdSub = (qdBan > 0 || qdThue > 0) ? ` (QĐ: ${qdBan.toLocaleString('vi-VN')} Bán · ${qdThue.toLocaleString('vi-VN')} Thuê)` : '';
     box.innerHTML = `<div style="padding:9px 11px;border-radius:8px;background:${bg};border:1.5px solid ${bd};color:${fg};font-size:12.5px;line-height:1.45">
-      📊 <b>Admin đang chọn ${selBlkCnt}/${totalBlkCnt} khối:</b> <b>${tot.toLocaleString('vi-VN')} căn</b> (${ban.toLocaleString('vi-VN')} Bán · ${thue.toLocaleString('vi-VN')} Thuê) / <b>Quy mô NOXH QĐ ${esc6(srcLbl)}: ${qdTot?qdTot.toLocaleString('vi-VN')+' căn':'Chưa rõ'}</b>${qdSub}<br>${stLine}
+      📊 <b>Admin đang chọn ${selBlkCnt}/${totalBlkCnt} khối:</b> <b>${tot.toLocaleString('vi-VN')} căn</b> (${ban.toLocaleString('vi-VN')} Bán · ${thue.toLocaleString('vi-VN')} Thuê) / <b>Quy mô NOXH QĐ ${esc6(srcLbl)}: ${qdTot?qdTot.toLocaleString('vi-VN')+' căn':'Chưa rõ'}</b>${qdSub}<br>${stLine}${editedLine}
     </div>`;
 
     const hintEl = document.getElementById('v66_stale_blocks_hint');
+    const repWrap = document.getElementById('v66_replace_wrap');
+    const repChk = document.getElementById('v66_replace_blocks');
     if(hintEl){
       const curRaw = (cur.rawBlocks && cur.rawBlocks.length) ? cur.rawBlocks : curBlocks;
       const in3Set = buildBlock3KeySet(incoming);
-      const staleUnconf = curRaw.filter(ob => !ob.xac_nhan && !in3Set.has(rawBlock3Key(ob)));
+      const curUnconf = curRaw.filter(ob => !ob.xac_nhan);
+      const staleUnconf = curUnconf.filter(ob => !in3Set.has(rawBlock3Key(ob)));
       const staleConf = curRaw.filter(ob => ob.xac_nhan && !in3Set.has(rawBlock3Key(ob)));
-      const admMeta = d.adminMeta || {};
+      const allOldReplaced = (curUnconf.length > 0 && incoming.length > 0 && staleUnconf.length === curUnconf.length);
+      const needUrgentReplace = (allOldReplaced && repChk && !repChk.checked);
+      if(repWrap){
+        repWrap.style.background = needUrgentReplace ? '#fef2f2' : '#fff7ed';
+        repWrap.style.border = needUrgentReplace ? '2px solid #ef4444' : '1px solid #fdba74';
+      }
+      const urgentLine = needUrgentReplace
+        ? `<div style="padding:6px 8px;margin-bottom:5px;border-radius:6px;background:#fee2e2;color:#991b1b;font-weight:700">🚨 CẢNH BÁO QUAN TRỌNG (ĐỔI TOÀN BỘ TÊN BLOCK): Toàn bộ ${staleUnconf.length}/${curUnconf.length} dòng khối cũ chưa cất nóc trên TIEN_DO_KHOI không khớp tên với phiếu mới! Hãy TICK ô "🔄 Thay thế toàn bộ danh sách khối" ở trên để tránh cộng dồn gấp đôi số căn.</div>`
+        : '';
       const mixWarn = admMeta.hasMixedDeadlines && admMeta.oldDeadlines && admMeta.oldDeadlines.length
         ? `<br>⚠️ <b>Cảnh báo mốc hạn quản trị:</b> Các khối cũ của dự án có mốc hạn QĐ/TP khác nhau (${admMeta.oldDeadlines.map(x=>esc6(x.khoi)+': QĐ '+(x.cn_qd||'—')+'/TP '+(x.han_tp||'—')).join('; ')}) — sau khi thay thế, Admin cần kiểm tra/nhập lại mốc hạn tương ứng cho các khối mới.`
         : `<br>✅ Các mốc hạn QĐ/TP chung của dự án sẽ được tự động kế thừa sang khối mới.`;
       if(staleUnconf.length){
-        hintEl.innerHTML = `⚠️ Phát hiện <b>${staleUnconf.length} khối cũ/ước tính</b> trên TIEN_DO_KHOI không có trong phiếu này (nếu tick ô trên sẽ tự động xóa để tránh cộng trùng): <b>${staleUnconf.map(x=>esc6(x.khoi)+' ('+(x.so_can||0)+' căn)').join(' · ')}</b>`
+        hintEl.innerHTML = urgentLine
+          + `⚠️ Phát hiện <b>${staleUnconf.length} khối cũ/ước tính</b> trên TIEN_DO_KHOI không có trong phiếu này (nếu tick ô trên sẽ tự động xóa để tránh cộng trùng): <b>${staleUnconf.map(x=>esc6(x.khoi)+' ('+(x.so_can||0)+' căn)').join(' · ')}</b>`
           + (staleConf.length ? `<br>🔒 Giữ nguyên ${staleConf.length} khối đã xác nhận cất nóc: ${staleConf.map(x=>esc6(x.khoi)).join(', ')}.` : '')
           + mixWarn;
       } else {
@@ -5313,24 +5414,60 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     const btn = document.getElementById('v66_btn_approve_go');
     const msg = document.getElementById('v66_act_msg');
     const raw = d.raw || {}, sf = d.staging || { files:[], images:[], salesPdf:null };
+    let admEditedBlks = 0;
     const blocksOut = (raw.blocks || []).map((b, idx) => {
       const cb = document.querySelector(`.v66-blk-keep[data-idx="${idx}"]`);
       const cnConf = document.querySelector(`.v66-blk-cn-confirm[data-idx="${idx}"]`);
-      return Object.assign({}, b, { keep: cb ? cb.checked : true, confirmCatNoc: !!(cnConf && cnConf.checked) });
+      const cnt = getApproveBlockCounts(idx, b);
+      if(cnt.edited && (!cb || cb.checked)) admEditedBlks++;
+      return Object.assign({}, b, {
+        can_ban: cnt.ban,
+        can_thue: cnt.thue,
+        so_can: cnt.ban + cnt.thue,
+        loai_can: (cnt.ban > 0 && cnt.thue > 0) ? 'Bán + Thuê' : (cnt.thue > 0 ? 'Thuê' : 'Bán'),
+        keep: cb ? cb.checked : true,
+        confirmCatNoc: !!(cnConf && cnConf.checked)
+      });
     });
 
-    // Đối chiếu tổng số căn NOXH của các khối Admin tick chọn trước khi đồng ý ghi vào CSDL
+    // Đối chiếu tổng số căn NOXH & phát hiện đổi toàn bộ tên block trước khi đồng ý ghi vào CSDL
     const keptBlks = blocksOut.filter(b => b.keep !== false);
     let selBan = 0, selThue = 0;
     keptBlks.forEach(b => {
-      const cb = (b.can_ban !== undefined) ? (Number(b.can_ban)||0) : (b.loai_can!=='Thuê' ? (Number(b.so_can)||0) : 0);
-      const ct = (b.can_thue !== undefined) ? (Number(b.can_thue)||0) : (b.loai_can==='Thuê' ? (Number(b.so_can)||0) : 0);
-      selBan += cb; selThue += ct;
+      selBan += Math.max(0, Number(b.can_ban)||0);
+      selThue += Math.max(0, Number(b.can_thue)||0);
     });
     const selTot = selBan + selThue;
     const infAp = (d.current && d.current.info) ? d.current.info : {};
+    const admMetaAp = d.adminMeta || {};
     const qdTotAp = parseInt6(infAp.tong_can), qdBanAp = parseInt6(infAp.can_ban), qdThueAp = parseInt6(infAp.can_thue);
     const srcAp = infAp.sheet_nguon || 'S2/S3';
+    const replaceCheckedAp = !!(document.getElementById('v66_replace_blocks') && document.getElementById('v66_replace_blocks').checked);
+
+    // Chặn cảnh báo riêng nếu CĐT đổi mới 100% tên khối cũ mà Admin CHƯA tick "Thay thế toàn bộ danh sách khối"
+    if(keptBlks.length > 0 && !replaceCheckedAp){
+      const curRawAp = (d.current && d.current.rawBlocks && d.current.rawBlocks.length) ? d.current.rawBlocks : ((d.current && d.current.blocks) || []);
+      const curUnconfAp = curRawAp.filter(ob => !ob.xac_nhan);
+      const in3Ap = buildBlock3KeySet(keptBlks);
+      const staleUnconfAp = curUnconfAp.filter(ob => !in3Ap.has(rawBlock3Key(ob)));
+      if(curUnconfAp.length > 0 && staleUnconfAp.length === curUnconfAp.length){
+        const repWarn =
+          '🚨 CẢNH BÁO NGUY CƠ CỘNG DỒN GẤP ĐÔI SỐ CĂN!\n\n' +
+          '• Toàn bộ ' + staleUnconfAp.length + ' khối cũ chưa cất nóc trên TIEN_DO_KHOI (' + staleUnconfAp.map(x=>x.khoi).join(', ') + ') KHÔNG TRÙNG TÊN với các khối mới trong phiếu.\n' +
+          '• Bạn hiện CHƯA tick ô "🔄 Thay thế toàn bộ danh sách khối của dự án trên TIEN_DO_KHOI".\n\n' +
+          '👉 Khuyến nghị bấm [Hủy], tick chọn ô "🔄 Thay thế toàn bộ danh sách khối" ở cuối Mục C rồi mới bấm Duyệt.\n' +
+          '👉 Chỉ bấm [OK] nếu bạn chắc chắn muốn GIỮ LẠI song song cả khối cũ lẫn khối mới.';
+        if(!confirm(repWarn)) return;
+      }
+    }
+
+    const splitDiffAp = ((qdBanAp > 0 || qdThueAp > 0) && (selBan !== qdBanAp || selThue !== qdThueAp));
+    const zeroRentAp = (selThue === 0 && (qdThueAp > 0 || !!admMetaAp.inSheetS6));
+    const extraNotesAp = [];
+    if(admEditedBlks > 0) extraNotesAp.push('• ✏️ Admin đã hiệu chỉnh trực tiếp số căn của ' + admEditedBlks + ' khối so với bản CĐT gửi.');
+    if(splitDiffAp) extraNotesAp.push('• ⚠️ Cơ cấu Bán/Thuê mới (' + selBan.toLocaleString('vi-VN') + 'B / ' + selThue.toLocaleString('vi-VN') + 'T) khác QĐ gốc (' + qdBanAp.toLocaleString('vi-VN') + 'B / ' + qdThueAp.toLocaleString('vi-VN') + 'T). Quy mô Bán/Thuê gốc trên ' + srcAp + ' vẫn giữ nguyên theo QĐ cũ (chỉ phân kỳ 2026–2030 đổi theo khối mới).');
+    if(zeroRentAp) extraNotesAp.push('• 🚨 Tổng căn Cho thuê đang về 0' + (admMetaAp.inSheetS6 ? ' trong khi dự án đang có tên trên sheet S6 (Cho thuê)' : '') + ': Nhắc rà soát lại sheet S6 và biến động chỉ tiêu nhà ở cho thuê NQ 303 sau khi duyệt.');
+    const extraBlockTxt = extraNotesAp.length ? ('\n\n' + extraNotesAp.join('\n')) : '';
 
     if(blocksOut.length > 0 && keptBlks.length === 0){
       if(!confirm('⚠️ Bạn đang BỎ CHỌN toàn bộ ' + blocksOut.length + ' khối trong phiếu (không cập nhật TIEN_DO_KHOI).\n\nVẫn tiếp tục duyệt các mục còn lại và KHÓA kỳ ' + d.ticket.ky + '?')) return;
@@ -5341,15 +5478,12 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
         '• Số khối đang tick chọn: ' + keptBlks.length + '/' + blocksOut.length + ' khối\n' +
         '• Tổng số căn đang chọn: ' + selTot.toLocaleString('vi-VN') + ' căn (' + selBan.toLocaleString('vi-VN') + ' Bán · ' + selThue.toLocaleString('vi-VN') + ' Thuê)\n' +
         '• Quy mô NOXH theo QĐ ' + srcAp + ': ' + qdTotAp.toLocaleString('vi-VN') + ' căn' + ((qdBanAp||qdThueAp)?(' (' + qdBanAp.toLocaleString('vi-VN') + ' Bán · ' + qdThueAp.toLocaleString('vi-VN') + ' Thuê)'):'') + '\n' +
-        '• Chênh lệch: ' + (diffAp > 0 ? '+' : '') + diffAp.toLocaleString('vi-VN') + ' căn\n\n' +
-        '👉 Bấm [Hủy] để kiểm tra và bỏ tick khối thừa (VD: khối Thương mại) cho khớp quy mô NOXH.\n' +
+        '• Chênh lệch: ' + (diffAp > 0 ? '+' : '') + diffAp.toLocaleString('vi-VN') + ' căn' + extraBlockTxt + '\n\n' +
+        '👉 Bấm [Hủy] để sửa nhanh ô Để bán / Cho thuê hoặc bỏ tick khối thừa cho khớp quy mô NOXH.\n' +
         '👉 Bấm [OK] nếu xác nhận VẪN ĐỒNG Ý ghi số liệu chênh lệch này vào CSDL gốc và KHÓA kỳ ' + d.ticket.ky + '.';
       if(!confirm(warnMsg)) return;
     } else {
-      const splitWarn = ((qdBanAp > 0 || qdThueAp > 0) && (selBan !== qdBanAp || selThue !== qdThueAp))
-        ? ('\n(Lưu ý: Tổng khớp ' + selTot.toLocaleString('vi-VN') + ' căn NOXH, nhưng cơ cấu Bán/Thuê đang là ' + selBan.toLocaleString('vi-VN') + '/' + selThue.toLocaleString('vi-VN') + ' so với QĐ ' + qdBanAp.toLocaleString('vi-VN') + '/' + qdThueAp.toLocaleString('vi-VN') + ')')
-        : '';
-      if(!confirm('✅ Đang chọn ' + keptBlks.length + '/' + blocksOut.length + ' khối (' + selTot.toLocaleString('vi-VN') + ' căn NOXH).' + splitWarn + '\n\nXác nhận đẩy các mục đã chọn vào CSDL gốc + Drive và KHÓA kỳ báo cáo ' + d.ticket.ky + '?')) return;
+      if(!confirm('✅ Đang chọn ' + keptBlks.length + '/' + blocksOut.length + ' khối (' + selTot.toLocaleString('vi-VN') + ' căn NOXH: ' + selBan.toLocaleString('vi-VN') + ' Bán · ' + selThue.toLocaleString('vi-VN') + ' Thuê).' + extraBlockTxt + '\n\nXác nhận đẩy các mục đã chọn vào CSDL gốc + Drive và KHÓA kỳ báo cáo ' + d.ticket.ky + '?')) return;
     }
 
     btn.disabled = true; btn.textContent = '⏳ Đang đồng bộ (LockService)...';
@@ -5827,6 +5961,22 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
   });
 
   document.addEventListener('input', function(e){
+    if(e.target && e.target.classList && (e.target.classList.contains('v66-blk-ban') || e.target.classList.contains('v66-blk-thue'))){
+      const idx = e.target.dataset.idx;
+      const inB = document.querySelector(`.v66-blk-ban[data-idx="${idx}"]`);
+      const inT = document.querySelector(`.v66-blk-thue[data-idx="${idx}"]`);
+      const bVal = inB ? Math.max(0, Number(inB.value)||0) : 0;
+      const tVal = inT ? Math.max(0, Number(inT.value)||0) : 0;
+      const totLbl = document.querySelector(`.v66-blk-tot-lbl[data-idx="${idx}"]`);
+      if(totLbl) totLbl.textContent = 'Tổng: ' + (bVal + tVal).toLocaleString('vi-VN') + ' căn';
+      const admBdg = document.querySelector(`.v66-blk-adm-badge[data-idx="${idx}"]`);
+      if(admBdg){
+        const changed = (inB && bVal !== Number(inB.dataset.orig||0)) || (inT && tVal !== Number(inT.dataset.orig||0));
+        admBdg.hidden = !changed;
+      }
+      updateApproveBlockSumBar();
+      return;
+    }
     if(e.target && e.target.dataset && e.target.dataset.sb !== undefined){
       const i = Number(e.target.dataset.sb), f = e.target.dataset.f;
       if(f === 'can_ban' || f === 'can_thue' || f === 'khoi'){
@@ -5845,7 +5995,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
 
   document.addEventListener('change', async function(e){
     if(e.target.id === 'v66_q_filter'){ renderQueueTable(); return; }
-    if(e.target.classList && e.target.classList.contains('v66-blk-keep')){
+    if((e.target.classList && e.target.classList.contains('v66-blk-keep')) || e.target.id === 'v66_replace_blocks'){
       updateApproveBlockSumBar();
       return;
     }
