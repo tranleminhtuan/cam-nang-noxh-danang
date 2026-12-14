@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.6)</title>
+<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.7)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
@@ -305,7 +305,7 @@ body:not(.is-staff) .staff-only-col{display:none!important}
 .vn-sov-lbl{display:inline-block;transform:translate(-50%,-50%);background:rgba(15,34,56,.88);color:#fef08a;border:1px solid rgba(250,204,21,.75);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:.25px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;user-select:none}
 
 /* Ẩn ô Ngày kiểm tra & Tab Tiến độ/Chỉ tiêu đối với mọi người dùng không phải Admin (v6.4) */
-body:not(.is-admin) .admin-only-date, body:not(.is-admin) #progtab{display:none!important}
+body:not(.is-admin) .admin-only-date, body:not(.is-admin) #progtab, body:not(.is-admin) #slidetab{display:none!important}
 body:not(.is-staff) #cdttab{display:none!important}
 .v66-subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .v66-subbtn{padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;font-size:13px;cursor:pointer}
@@ -316,6 +316,383 @@ body:not(.is-staff) #cdttab{display:none!important}
 .v66-hint{font-size:11.5px;color:var(--mut);margin-top:2px}
 .pg-parent{cursor:pointer;transition:background .15s}.pg-parent:hover{background:rgba(30,127,140,.08)}.pg-parent.pg-single{cursor:default}.pg-parent.pg-single:hover{background:transparent}.pg-chev{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:4px;background:rgba(148,163,184,.18);font-size:11px;font-weight:700;vertical-align:middle;user-select:none}.pg-child td{background:rgba(148,163,184,.07);border-top:1px dashed var(--line);font-size:12.5px}.pg-child td:first-child{padding-left:28px}.pg-badge{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(30,127,140,.12);color:var(--acc);margin-left:4px}
 .v66-thumb{width:92px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+
+/* =========================================================================
+ * TAB TRÌNH CHIẾU BÁO CÁO DỰ ÁN NOXH DÀNH CHO ADMIN (#p14 - v6.7)
+ * ========================================================================= */
+#p14 {
+  --p14-navy: #0f294a;
+  --p14-navy2: #1b4372;
+  --p14-acc: #0284c7;
+  --p14-teal: #0d9488;
+  --p14-amb: #d97706;
+  --p14-fs: 1.04;
+}
+#p14 .p14-ctrl {
+  background: linear-gradient(90deg, #0b1f3a 0%, #153963 60%, #0f3359 100%);
+  color: #f8fafc;
+  padding: 9px 14px;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #2563eb;
+  margin-bottom: 10px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.16);
+}
+#p14 .p14-ctrl-grp { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+#p14 .p14-adm-chip {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(245, 158, 11, 0.16));
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#p14 .p14-deck-tag {
+  background: rgba(14, 165, 233, 0.24);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#p14 .p14-ctrl select {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  width: auto;
+  max-width: 320px;
+}
+#p14 .p14-btn {
+  background: rgba(255,255,255,0.13);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s ease;
+}
+#p14 .p14-btn:hover { background: rgba(255,255,255,0.26); }
+#p14 .p14-btn.pri { background: #0284c7; border-color: #38bdf8; }
+#p14 .p14-btn.pri:hover { background: #0369a1; }
+#p14 .p14-btn.amber { background: #d97706; border-color: #fbbf24; }
+#p14 .p14-btn.amber:hover { background: #b45309; }
+#p14 .p14-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+#p14 .p14-idx { font-size: 13px; font-weight: 800; min-width: 54px; text-align: center; color: #f8fafc; }
+
+#p14 .p14-stage {
+  height: calc(100vh - 134px);
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+}
+body.p14-fs .sb, body.p14-fs .topbar { display: none !important; }
+body.p14-fs .wrap { max-width: none !important; padding: 0 !important; }
+body.p14-fs #p14 .p14-ctrl {
+  position: fixed;
+  top: 10px; right: 14px; left: auto;
+  border-radius: 12px;
+  padding: 7px 12px;
+  opacity: 0.25;
+  transition: opacity .2s ease;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  z-index: 95;
+  margin-bottom: 0;
+}
+body.p14-fs #p14 .p14-ctrl:hover { opacity: 1; }
+body.p14-fs #p14 .p14-ctrl .hide-in-fs { display: none !important; }
+body.p14-fs #p14 .p14-stage { height: 100vh; min-height: 100vh; padding: 0; }
+body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none; }
+
+#p14 .p14-canvas {
+  flex: 1;
+  min-height: 0;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.09);
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  overflow: hidden;
+}
+@media (max-width: 1080px) {
+  #p14 .p14-stage { height: auto; min-height: 0; }
+  #p14 .p14-canvas { grid-template-columns: 1fr; overflow: visible; }
+}
+#p14 .p14-left {
+  padding: 16px 20px 15px;
+  border-right: 1.5px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  overflow-y: auto;
+  min-height: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: #0f172a;
+}
+#p14 .p14-top-tags { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: space-between; }
+#p14 .p14-stt {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 13px; border-radius: 999px;
+  font-size: calc(12.5px * var(--p14-fs)); font-weight: 800;
+}
+#p14 .p14-stt.done { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+#p14 .p14-stt.build { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+#p14 .p14-stt.pre { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+#p14 .p14-stt.proc { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+#p14 .p14-stt.plan { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+#p14 .p14-mpills { display: flex; gap: 6px; flex-wrap: wrap; }
+#p14 .p14-mpill {
+  font-size: calc(11.5px * var(--p14-fs)); font-weight: 800;
+  padding: 3px 9px; border-radius: 7px;
+  background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;
+}
+#p14 .p14-mpill.rent { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+#p14 .p14-title {
+  margin: 0;
+  font-size: calc(21px * var(--p14-fs));
+  line-height: 1.26;
+  font-weight: 900;
+  color: var(--p14-navy);
+  letter-spacing: -0.2px;
+}
+#p14 .p14-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 640px) { #p14 .p14-kpis { grid-template-columns: repeat(2, 1fr); } }
+#p14 .p14-kpi {
+  border-radius: 10px; padding: 8px 10px;
+  border: 1px solid #dbe4f0; background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+#p14 .p14-kpi.c-tot { background: linear-gradient(135deg, #0f294a, #1d4ed8); color: #ffffff; border: none; }
+#p14 .p14-kpi.c-sell { background: linear-gradient(135deg, #ecfeff, #dbeafe); border-color: #93c5fd; }
+#p14 .p14-kpi.c-rent { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fcd34d; }
+#p14 .p14-kpi.c-area { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #86efac; }
+#p14 .p14-kpi-lbl { font-size: calc(11px * var(--p14-fs)); font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.3px; }
+#p14 .p14-kpi-val { font-size: calc(17.5px * var(--p14-fs)); font-weight: 900; margin-top: 2px; line-height: 1.15; }
+
+#p14 .p14-kv {
+  width: 100%; border-collapse: collapse;
+  font-size: calc(13.5px * var(--p14-fs));
+  background: #ffffff; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+#p14 .p14-kv th, #p14 .p14-kv td { border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: middle; color: #0f172a; }
+#p14 .p14-kv th { background: #eaf1f8; color: var(--p14-navy); font-weight: 800; text-align: left; width: 24%; white-space: nowrap; }
+#p14 .p14-kv tr.extra-row td, #p14 .p14-kv tr.extra-row th { background: #f8fafc; }
+#p14 .p14-kv tr.extra-row[hidden] { display: none; }
+
+#p14 .p14-docs {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  padding: 7px 10px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 9px;
+}
+#p14 .p14-docs-lbl { font-size: calc(12px * var(--p14-fs)); font-weight: 800; color: #0369a1; margin-right: 4px; white-space: nowrap; }
+#p14 .p14-doc-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 9px; border-radius: 7px;
+  background: #ffffff; color: #0c4a6e; border: 1px solid #7dd3fc;
+  font-size: calc(12px * var(--p14-fs)); font-weight: 700;
+  text-decoration: none; cursor: pointer; transition: all .14s ease;
+}
+#p14 .p14-doc-btn:hover { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+
+#p14 .p14-chart {
+  border: 1px solid #cbd5e1; border-radius: 11px;
+  padding: 9px 13px 7px; background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+#p14 .p14-chart-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+#p14 .p14-chart-hd b { font-size: calc(14px * var(--p14-fs)); color: var(--p14-navy); }
+#p14 .p14-chart-leg { display: inline-flex; gap: 11px; align-items: center; font-size: calc(12px * var(--p14-fs)); font-weight: 700; color: #334155; }
+#p14 .p14-leg-sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+#p14 .p14-mini {
+  background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd;
+  border-radius: 7px; padding: 4px 10px;
+  font-size: calc(12px * var(--p14-fs)); font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+#p14 .p14-mini:hover { background: #dbeafe; }
+
+#p14 .p14-narrs { display: flex; flex-direction: column; gap: 8px; }
+#p14 .p14-ncard {
+  display: grid; grid-template-columns: 128px 1fr;
+  border: 1px solid #cbd5e1; border-left: 5px solid #1d4ed8;
+  border-radius: 9px; overflow: hidden;
+  font-size: calc(13.5px * var(--p14-fs)); line-height: 1.48;
+  background: #ffffff; color: #0f172a;
+}
+#p14 .p14-ncard .nl {
+  background: #eff6ff; color: #1e3a8a; font-weight: 800;
+  padding: 7px 9px; display: flex; align-items: center; justify-content: center;
+  text-align: center; border-right: 1px solid #dbeafe;
+}
+#p14 .p14-ncard.warn { border-left-color: #d97706; }
+#p14 .p14-ncard.warn .nl { background: #fffbeb; color: #92400e; border-right-color: #fde68a; }
+#p14 .p14-ncard.prop { border-left-color: #0d9488; }
+#p14 .p14-ncard.prop .nl { background: #f0fdfa; color: #115e59; border-right-color: #99f6e4; }
+#p14 .p14-ncard .nb { padding: 7px 11px; }
+#p14 .p14-ncard ul { margin: 0; padding-left: 18px; }
+#p14 .p14-ncard li { margin-bottom: 3px; }
+#p14 .p14-ncard li:last-child { margin-bottom: 0; }
+
+#p14 .p14-right { background: #eef3f8; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+#p14 .p14-r-toolbar {
+  padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+}
+#p14 .p14-rtabs { display: flex; flex-wrap: wrap; gap: 5px; }
+#p14 .p14-rtab {
+  background: #ffffff; color: #334155; border: 1px solid #cbd5e1;
+  border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 700;
+  cursor: pointer; transition: all .14s;
+}
+#p14 .p14-rtab.on { background: var(--p14-navy); color: #ffffff; border-color: var(--p14-navy); box-shadow: 0 2px 6px rgba(15,41,74,0.22); }
+#p14 .p14-r-body {
+  flex: 1; min-height: 0; padding: 11px 13px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+}
+#p14 .p14-msec { display: flex; flex-direction: column; gap: 7px; }
+#p14 .p14-msec.fill-one { flex: 1; min-height: 0; }
+#p14 .p14-mhead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; color: var(--p14-navy); }
+#p14 .p14-pgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+#p14 .p14-pgrid.single-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#p14 .p14-pcard {
+  background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+  overflow: hidden; cursor: pointer; transition: transform .15s, box-shadow .15s;
+  display: flex; flex-direction: column; min-height: 0;
+}
+#p14 .p14-pcard.fill-h { flex: 1; height: 100%; }
+#p14 .p14-pcard:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.13); }
+#p14 .p14-pimg {
+  position: relative; width: 100%; height: 220px; background: #0f172a;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+#p14 .p14-pcard.fill-h .p14-pimg { flex: 1; height: 100%; min-height: 220px; }
+#p14 .p14-pimg.light-bg { background: #f8fafc; }
+#p14 .p14-pimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#p14 .p14-pimg.contain img { object-fit: contain; }
+#p14 .p14-cat-bdg {
+  position: absolute; top: 8px; left: 8px;
+  background: rgba(15, 23, 42, 0.84); color: #f8fafc;
+  padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800;
+}
+#p14 .p14-del {
+  position: absolute; top: 8px; right: 8px;
+  background: rgba(220, 38, 38, 0.92); color: #fff;
+  border: none; border-radius: 6px; padding: 3px 8px;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+}
+#p14 .p14-pcap {
+  padding: 7px 10px; font-size: 12.5px; color: #1e293b; font-weight: 700;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  background: #ffffff; border-top: 1px solid #e2e8f0; flex-shrink: 0;
+}
+#p14 .p14-map-wrap {
+  flex: 1; min-height: 220px; position: relative;
+  border-radius: 10px; overflow: hidden; border: 1px solid #cbd5e1; background: #dce8f5;
+}
+#p14_brief_map { width: 100%; height: 100%; min-height: 220px; z-index: 1; }
+#p14 .p14-map-float { position: absolute; top: 9px; right: 9px; z-index: 400; display: flex; gap: 6px; }
+#p14 .p14-map-float button, #p14 .p14-map-float a {
+  background: rgba(15, 23, 42, 0.86); color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.3); border-radius: 7px;
+  padding: 5px 10px; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+#p14 .p14-map-note {
+  position: absolute; bottom: 8px; left: 8px; z-index: 400;
+  background: rgba(15, 23, 42, 0.82); color: #fef08a;
+  padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; pointer-events: none;
+}
+#p14 .p14-split {
+  flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 9px; height: 100%;
+}
+#p14 .p14-split > * { min-height: 0; height: 100%; }
+#p14 .p14-split .p14-pcard.fill-h .p14-pimg { min-height: 0; }
+#p14 .p14-foot {
+  font-size: 12px; color: #475569; padding: 6px 13px;
+  background: #f8fafc; border-top: 1px solid #e2e8f0;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+}
+
+/* Modals riêng cho #p14 */
+#p14 .p14-modal {
+  display: none; position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.78); z-index: 220;
+  align-items: center; justify-content: center; padding: 16px;
+  backdrop-filter: blur(3px);
+}
+#p14 .p14-modal.open { display: flex; }
+#p14 .p14-mcard {
+  background: #ffffff; color: #0f172a; border-radius: 14px;
+  max-width: 960px; width: 100%; max-height: 88vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+}
+#p14 .p14-mhd {
+  padding: 12px 16px; background: var(--p14-navy); color: #ffffff;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14.5px;
+}
+#p14 .p14-mbd { padding: 14px 16px; overflow-y: auto; font-size: 13.5px; }
+#p14 .p14-mft {
+  padding: 10px 16px; background: #f8fafc; border-top: 1px solid #e2e8f0;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+#p14 .p14-blk-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#p14 .p14-blk-tbl th, #p14 .p14-blk-tbl td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; color: #0f172a; }
+#p14 .p14-blk-tbl th { background: #f1f5f9; color: var(--p14-navy); font-weight: 800; }
+#p14 .p14-st-tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+#p14 .p14-st-tag.ok { background: #dcfce7; color: #166534; }
+#p14 .p14-st-tag.warn { background: #fef3c7; color: #92400e; }
+#p14 .p14-st-tag.orange { background: #ffedd5; color: #9a3412; }
+#p14 .p14-st-tag.red { background: #fee2e2; color: #991b1b; }
+
+#p14 .p14-pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 340px; }
+@media (max-width: 780px) { #p14 .p14-pl-grid { grid-template-columns: 1fr; } }
+#p14 .p14-pl-col { border: 1px solid #cbd5e1; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; background: #f8fafc; }
+#p14 .p14-pl-hd { padding: 8px 11px; background: #eaf1f8; color: var(--p14-navy); font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid #cbd5e1; }
+#p14 .p14-pl-list { padding: 8px; overflow-y: auto; max-height: 340px; display: flex; flex-direction: column; gap: 6px; }
+#p14 .p14-pl-it { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #0f172a; }
+#p14 .p14-pl-it.drag-item { cursor: grab; }
+#p14 .p14-pl-it.dragging { opacity: 0.45; border-style: dashed; border-color: #0284c7; }
+#p14 .p14-pl-it.drag-over { border-color: #0284c7; background: #f0f9ff; }
+#p14 .p14-pl-ord { width: 23px; height: 23px; border-radius: 999px; background: var(--p14-navy); color: #fff; font-weight: 800; font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+#p14 .p14-pl-acts { display: flex; gap: 4px; flex-shrink: 0; }
+#p14 .p14-pl-acts button { border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 6px; padding: 2px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+#p14 .p14-pl-acts button:hover { background: #dbeafe; border-color: #60a5fa; }
+
+#p14 .p14-frow { display: flex; flex-direction: column; gap: 4px; margin-bottom: 11px; }
+#p14 .p14-frow label { font-weight: 800; color: var(--p14-navy); font-size: 13px; }
+#p14 .p14-frow select, #p14 .p14-frow input[type="text"], #p14 .p14-frow input[type="month"] {
+  padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 13.5px; background: #ffffff; color: #0f172a;
+}
+#p14 .p14-fgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+#p14 .p14-inote { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 9px; padding: 9px 11px; font-size: 12.5px; color: #0c4a6e; line-height: 1.45; }
+#p14 .p14-lb-img { max-width: 92vw; max-height: 82vh; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,0.65); background: #fff; }
+#p14 .p14-lb-cap { color: #f8fafc; margin-top: 12px; font-size: 14.5px; font-weight: 700; display: flex; gap: 14px; align-items: center; }
+
+@media print {
+  @page { size: A4 landscape; margin: 7mm; }
+  body.p14-printing .sb, body.p14-printing .topbar, body.p14-printing .p14-ctrl, body.p14-printing .p14-r-toolbar, body.p14-printing .p14-map-float, body.p14-printing .p14-foot, body.p14-printing .p14-del { display: none !important; }
+  body.p14-printing .wrap { max-width: none !important; padding: 0 !important; }
+  body.p14-printing #p14 .p14-stage { height: auto; min-height: 0; padding: 0; }
+  body.p14-printing #p14 .p14-canvas { border: 1px solid #94a3b8; box-shadow: none; height: 192mm; }
+  body.p14-printing #p14 .p14-left { overflow: visible; }
+}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin=""></script>
@@ -389,7 +766,7 @@ body:not(.is-staff) #cdttab{display:none!important}
 <nav class="sb" id="sb" aria-label="Điều hướng chính">
   <div class="sb-brand">
     <div class="sb-logo">ĐN</div>
-    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.6 · QHC 2050 & Ranh giới 94 xã/phường</small></div>
+    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.7 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
   </div>
   <div class="sb-nav" role="tablist" style="margin-top:8px">
     <button class="tab" role="tab" aria-selected="true" data-p="p0" data-t="Tổng quan & Phân bố cung – cầu NOXH"><span class="ic">📊</span>Tổng quan & Phân bố</button>
@@ -406,13 +783,14 @@ body:not(.is-staff) #cdttab{display:none!important}
     <div class="sb-nav">
       <button class="tab" role="tab" aria-selected="false" data-p="p6" data-t="Đối chiếu quy định"><span class="ic">⚖️</span>Đối chiếu</button>
       <button class="tab" id="progtab" role="tab" aria-selected="false" data-p="p12" data-t="Tiến độ tòa/khối &amp; Chỉ tiêu NQ 303"><span class="ic">🏗️</span>Tiến độ &amp; Chỉ tiêu</button>
+      <button class="tab" id="slidetab" role="tab" aria-selected="false" data-p="p14" data-t="Trình chiếu báo cáo Dự án NOXH (v6.7)"><span class="ic">🎞️</span>Trình chiếu báo cáo</button>
       <button class="tab" id="cdttab" role="tab" aria-selected="false" data-p="p13" data-t="Báo cáo CĐT &amp; Duyệt đồng bộ (v6.6)"><span class="ic">📝</span>Báo cáo CĐT &amp; Duyệt</button>
       <button class="tab" id="admtab" role="tab" aria-selected="false" data-p="p7" data-t="Quản trị & Kết nối CSDL"><span class="ic">⚙️</span>Quản trị</button>
     </div>
   </div>
   <div class="sb-foot">
     Bản thử nghiệm nội bộ · Tra cứu tự động theo bộ văn bản (chỉ mang tính tham khảo).<br>
-    CSDL NOXH v3 (Web App v6.6): 10/12/2026 · Pháp lý: 13/11/2026.
+    CSDL NOXH v3 (Web App v6.7): 14/12/2026 · Pháp lý: 13/11/2026.
   </div>
 </nav>
 
@@ -945,7 +1323,280 @@ body:not(.is-staff) #cdttab{display:none!important}
       </div>
     </section>
 
-<!-- P7: QUẢN TRỊ -->
+
+<!-- P14: TRÌNH CHIẾU BÁO CÁO DỰ ÁN NOXH DÀNH CHO ADMIN (v6.7) -->
+    <section class="pane" id="p14" hidden>
+      <div class="p14-ctrl" id="p14_ctrl_bar">
+        <div class="p14-ctrl-grp">
+          <span class="p14-adm-chip">🔒 ADMIN · TRÌNH CHIẾU DỰ ÁN</span>
+          <span class="p14-deck-tag" id="p14_deck_tag">Đợt báo cáo: Toàn bộ dự án</span>
+          <button type="button" class="p14-btn amber hide-in-fs" id="p14_btn_playlist" title="Chọn các dự án cho buổi họp và sắp xếp thứ tự trình chiếu">🗂️ Chọn &amp; Sắp xếp đợt báo cáo</button>
+          <select id="p14_sel_prj" title="Chọn nhanh dự án trong kịch bản"></select>
+        </div>
+        <div class="p14-ctrl-grp">
+          <button type="button" class="p14-btn" id="p14_btn_prev" title="Phím mũi tên Trái (←)">◀ Trước</button>
+          <span class="p14-idx" id="p14_lbl_idx">1 / 1</span>
+          <button type="button" class="p14-btn" id="p14_btn_next" title="Phím mũi tên Phải (→)">Sau ▶</button>
+          <button type="button" class="p14-btn hide-in-fs" id="p14_btn_fs_dec" title="Giảm cỡ chữ">A-</button>
+          <button type="button" class="p14-btn hide-in-fs" id="p14_btn_fs_inc" title="Tăng cỡ chữ">A+</button>
+          <button type="button" class="p14-btn hide-in-fs" id="p14_btn_extra" title="Hiện/Ẩn Pháp lý &amp; Tổng mức đầu tư">ℹ️ Pháp lý</button>
+          <button type="button" class="p14-btn hide-in-fs" id="p14_btn_sync" title="Đồng bộ dữ liệu thực tế từ Google Sheets CSDL">🔄 Đồng bộ CSDL</button>
+          <button type="button" class="p14-btn hide-in-fs" id="p14_btn_print" title="In hoặc lưu PDF họp">🖨️ In / PDF</button>
+          <button type="button" class="p14-btn pri" id="p14_btn_full" title="Trình chiếu toàn màn hình (phím F)">🖥️ Toàn màn hình</button>
+        </div>
+      </div>
+
+      <div class="p14-stage">
+        <div class="p14-canvas" id="p14_canvas">
+          <!-- NỬA TRÁI -->
+          <div class="p14-left" id="p14_left">
+            <div class="p14-top-tags">
+              <span class="p14-stt" id="p14_badge"></span>
+              <div class="p14-mpills" id="p14_mpills"></div>
+            </div>
+
+            <h2 class="p14-title" id="p14_title">Đang nạp danh sách dự án...</h2>
+
+            <div class="p14-kpis">
+              <div class="p14-kpi c-tot">
+                <div class="p14-kpi-lbl">Tổng quy mô</div>
+                <div class="p14-kpi-val" id="p14_kpi_tot">—</div>
+              </div>
+              <div class="p14-kpi c-sell">
+                <div class="p14-kpi-lbl" style="color:#1e40af">Để bán</div>
+                <div class="p14-kpi-val" style="color:#0f294a" id="p14_kpi_sell">—</div>
+              </div>
+              <div class="p14-kpi c-rent">
+                <div class="p14-kpi-lbl" style="color:#92400e">Cho thuê</div>
+                <div class="p14-kpi-val" style="color:#b45309" id="p14_kpi_rent">—</div>
+              </div>
+              <div class="p14-kpi c-area">
+                <div class="p14-kpi-lbl" style="color:#166534">Diện tích đất</div>
+                <div class="p14-kpi-val" style="color:#14532d" id="p14_kpi_area">—</div>
+              </div>
+            </div>
+
+            <table class="p14-kv">
+              <tr><th>Chủ đầu tư</th><td id="p14_kv_cdt" style="font-weight:700">—</td></tr>
+              <tr><th>Địa điểm</th><td id="p14_kv_dd">—</td></tr>
+              <tr class="extra-row" id="p14_row_pl" hidden><th>Pháp lý hiện hành</th><td id="p14_kv_pl">—</td></tr>
+              <tr class="extra-row" id="p14_row_von" hidden><th>Tổng mức đầu tư</th><td id="p14_kv_von">—</td></tr>
+            </table>
+
+            <div class="p14-docs" id="p14_docs_strip"></div>
+
+            <div class="p14-chart">
+              <div class="p14-chart-hd">
+                <b>📊 Dự kiến hoàn thành theo năm (Biểu đồ khối 3D)</b>
+                <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+                  <span class="p14-chart-leg">
+                    <span><i class="p14-leg-sw" style="background:linear-gradient(135deg,#1d4ed8,#0f294a)"></i>Để bán</span>
+                    <span><i class="p14-leg-sw" style="background:linear-gradient(135deg,#f59e0b,#d97706)"></i>Cho thuê</span>
+                  </span>
+                  <button type="button" class="p14-mini" id="p14_btn_blocks">📋 Tiến độ từng khối (0)</button>
+                </div>
+              </div>
+              <div id="p14_chart_wrap"></div>
+            </div>
+
+            <div class="p14-narrs">
+              <div class="p14-ncard">
+                <div class="nl">Tình hình<br>triển khai</div>
+                <div class="nb" id="p14_n_tk"></div>
+              </div>
+              <div class="p14-ncard warn">
+                <div class="nl">Khó khăn,<br>vướng mắc</div>
+                <div class="nb" id="p14_n_vm"></div>
+              </div>
+              <div class="p14-ncard prop">
+                <div class="nl">Đề xuất,<br>kiến nghị</div>
+                <div class="nb" id="p14_n_dx"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NỬA PHẢI -->
+          <div class="p14-right">
+            <div class="p14-r-toolbar">
+              <div class="p14-rtabs" id="p14_rtabs">
+                <button type="button" class="p14-rtab" data-rt="real">📷 Ảnh thực tế</button>
+                <button type="button" class="p14-rtab" data-rt="split">⚡ Chia đôi (Vệ tinh + QH/Ảnh)</button>
+                <button type="button" class="p14-rtab" data-rt="map">🛰️ Bản đồ vệ tinh</button>
+                <button type="button" class="p14-rtab" data-rt="plan">📐 Quy hoạch / Phối cảnh 3D</button>
+              </div>
+              <button type="button" class="p14-mini" id="p14_btn_upload" style="background:#dcfce7;color:#166534;border-color:#4ade80">
+                📎 Kẹp &amp; Lưu ảnh trình chiếu
+              </button>
+            </div>
+
+            <div class="p14-r-body" id="p14_rbody"></div>
+
+            <div class="p14-foot">
+              <span>💡 Phím tắt: <b>← / →</b> chuyển dự án · <b>F</b> toàn màn hình · <b>Esc</b> thoát</span>
+              <span id="p14_foot_status">CSDL NOXH TP. Đà Nẵng (v6.7)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 1: CHỌN & SẮP XẾP DỰ ÁN THEO ĐỢT BÁO CÁO -->
+      <div class="p14-modal" id="p14_pl_modal">
+        <div class="p14-mcard">
+          <div class="p14-mhd">
+            <b>🗂️ Chọn dự án &amp; Sắp xếp thứ tự trình chiếu đợt báo cáo</b>
+            <button type="button" class="p14-btn" id="p14_pl_close">✕ Đóng</button>
+          </div>
+          <div class="p14-mbd">
+            <div class="p14-fgrid2" style="margin-bottom:10px">
+              <div class="p14-frow" style="margin-bottom:0">
+                <label>Tên đợt báo cáo / Buổi họp</label>
+                <input type="text" id="p14_pl_name" value="Báo cáo giao ban NOXH tháng 12/2026" placeholder="VD: Báo cáo UBND TP về các dự án đang thi công...">
+              </div>
+              <div class="p14-frow" style="margin-bottom:0">
+                <label>Nạp nhanh kịch bản đã lưu (trên trình duyệt)</label>
+                <div style="display:flex;gap:6px">
+                  <select id="p14_pl_presets" style="flex:1"></select>
+                  <button type="button" class="p14-mini" id="p14_pl_save_preset" style="background:#dcfce7;color:#166534;border-color:#86efac">💾 Lưu bộ này</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p14-pl-grid">
+              <div class="p14-pl-col">
+                <div class="p14-pl-hd">
+                  <span>Kho dự án CSDL</span>
+                  <div style="display:flex;gap:5px">
+                    <select id="p14_pl_flt" style="font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid #94a3b8;width:auto">
+                      <option value="ALL">Tất cả nhóm</option>
+                      <option value="DONE">I. Hoàn thành</option>
+                      <option value="BUILD">II.1. Đang thi công</option>
+                      <option value="PREBUILD">II.2. Chưa khởi công</option>
+                      <option value="PROC">III.1. Đang làm TT</option>
+                      <option value="PLAN">III.2. Đã có QH</option>
+                    </select>
+                    <button type="button" class="p14-mini" id="p14_pl_sel_all" style="padding:3px 7px">+ Chọn hết</button>
+                  </div>
+                </div>
+                <div style="padding:7px 8px 0">
+                  <input type="text" id="p14_pl_search" placeholder="🔍 Tìm theo tên dự án, mã, chủ đầu tư..." style="width:100%;padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;font-size:13px;background:#fff;color:#0f172a">
+                </div>
+                <div class="p14-pl-list" id="p14_pl_src"></div>
+              </div>
+
+              <div class="p14-pl-col">
+                <div class="p14-pl-hd">
+                  <span id="p14_pl_cnt">Thứ tự trình chiếu (0 dự án)</span>
+                  <button type="button" class="p14-mini" id="p14_pl_clear" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5;padding:3px 8px">Xóa hết</button>
+                </div>
+                <div style="padding:6px 10px 0;font-size:12px;color:#475569">💡 Kéo-thả hoặc bấm nút <b>▲ / ▼</b> để sắp xếp thứ tự chiếu trên màn hình.</div>
+                <div class="p14-pl-list" id="p14_pl_ord"></div>
+              </div>
+            </div>
+          </div>
+          <div class="p14-mft">
+            <button type="button" class="p14-mini" id="p14_pl_reset">↺ Khôi phục toàn bộ dự án</button>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="p14-mini" id="p14_pl_cancel">Hủy</button>
+              <button type="button" class="p14-btn pri" id="p14_pl_apply" style="font-size:13.5px;padding:7px 15px">✅ Áp dụng kịch bản trình chiếu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 2: KẸP & LƯU ẢNH TRÌNH CHIẾU -->
+      <div class="p14-modal" id="p14_up_modal">
+        <div class="p14-mcard" style="max-width:620px">
+          <div class="p14-mhd">
+            <b id="p14_up_title">📎 Kẹp &amp; Lưu ảnh phục vụ trình chiếu</b>
+            <button type="button" class="p14-btn" id="p14_up_close">✕ Đóng</button>
+          </div>
+          <div class="p14-mbd">
+            <div class="p14-fgrid2">
+              <div class="p14-frow">
+                <label>Loại hình ảnh đính kèm</label>
+                <select id="p14_up_cat">
+                  <option value="QHPK">📐 Trích lục QHPK 1/2000</option>
+                  <option value="QHCT">📐 Bản vẽ QHCT 1/500</option>
+                  <option value="3D">🏢 Phối cảnh 3D</option>
+                  <option value="KMZ_IMG">🗺️ Sơ đồ vị trí / Ranh giới lô đất</option>
+                  <option value="THUC_TE">📷 Ảnh thực tế thi công (theo tháng)</option>
+                </select>
+              </div>
+              <div class="p14-frow" id="p14_up_month_wrap" style="display:none">
+                <label>Tháng chụp (cho Ảnh thực tế)</label>
+                <input type="month" id="p14_up_month">
+              </div>
+            </div>
+
+            <div class="p14-frow">
+              <label>Chú thích ngắn hiển thị dưới ảnh</label>
+              <input type="text" id="p14_up_cap" placeholder="VD: Trích lục QHPK 1/2000 ô ST1-6 NOXH1, MĐXD 20-40%, cao 1-28 tầng">
+            </div>
+
+            <div class="p14-frow">
+              <label>Nơi lưu trữ trên Google Drive (CSDL v6.7)</label>
+              <select id="p14_up_folder">
+                <option value="SUBFOLDER" selected>📁 Thư mục con riêng: [Mã DA] Tên dự án / _TRINH_CHIEU/ (Khuyến nghị — gọn, không lẫn PDF)</option>
+                <option value="ROOT_PROJ">📂 Lưu thẳng vào thư mục gốc của dự án trên Drive</option>
+              </select>
+            </div>
+
+            <div class="p14-frow">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer">
+                <input type="checkbox" id="p14_up_pub" style="width:16px;height:16px">
+                <span>Đồng thời công khai link ảnh này ra sheet APP (người dân xem được trên Web App)</span>
+              </label>
+            </div>
+
+            <div class="p14-frow">
+              <label>Chọn tệp hình ảnh (.jpg, .png, .webp — có thể chọn nhiều ảnh)</label>
+              <input type="file" id="p14_up_files" accept="image/*" multiple style="padding:10px;border:2px dashed #38bdf8;border-radius:10px;background:#f0f9ff;cursor:pointer;color:#0f172a">
+            </div>
+
+            <div id="p14_up_msg" class="p14-inote">
+              Ảnh tải lên sẽ được tự động nén gọn (~1600px JPEG) và lưu thẳng vào thư mục Drive của dự án (chống trùng MD5), tự nạp lại trong các lần họp sau.
+            </div>
+          </div>
+          <div class="p14-mft">
+            <button type="button" class="p14-mini" id="p14_up_cancel">Hủy</button>
+            <button type="button" class="p14-btn pri" id="p14_up_confirm" style="font-size:13.5px;padding:7px 15px">⬆️ Lưu Drive &amp; Đưa lên Slide</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 3: TIẾN ĐỘ TỪNG KHỐI -->
+      <div class="p14-modal" id="p14_blk_modal">
+        <div class="p14-mcard">
+          <div class="p14-mhd">
+            <b id="p14_blk_title">Chi tiết tiến độ từng Khối / Tòa (TIEN_DO_KHOI)</b>
+            <button type="button" class="p14-btn" id="p14_blk_close">✕ Đóng</button>
+          </div>
+          <div class="p14-mbd" id="p14_blk_body"></div>
+        </div>
+      </div>
+
+      <!-- MODAL 4: XEM NHANH LINK PHÁP LÝ CÔNG KHAI -->
+      <div class="p14-modal" id="p14_doc_modal">
+        <div class="p14-mcard" style="max-width:560px">
+          <div class="p14-mhd">
+            <b id="p14_doc_title">📄 Hồ sơ pháp lý công khai</b>
+            <button type="button" class="p14-btn" id="p14_doc_close">✕ Đóng</button>
+          </div>
+          <div class="p14-mbd" id="p14_doc_body"></div>
+        </div>
+      </div>
+
+      <!-- LIGHTBOX PHÓNG TO ẢNH TRÌNH CHIẾU -->
+      <div class="p14-modal" id="p14_lb_modal" style="flex-direction:column">
+        <img id="p14_lb_img" class="p14-lb-img" alt="">
+        <div class="p14-lb-cap">
+          <span id="p14_lb_txt"></span>
+          <button type="button" class="p14-btn" id="p14_lb_close">✕ Đóng ảnh</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- P7: QUẢN TRỊ -->
     <section class="pane" id="p7" hidden>
       <p class="note">Khu vực dành cho tài khoản quản trị và cán bộ được phân quyền. Đăng nhập bằng Google để mở quyền quản trị CSDL NOXH và quản lý danh sách phân quyền.</p>
       <div class="box" id="role_panel" style="margin-bottom:12px">
@@ -2695,6 +3346,15 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
       }).catch(()=>{});
   }
 
+  /* Expose spatial & catalog helpers for Tab #p14 (v6.7) */
+  window.__NOXH_SLIDE_BRIDGE__ = {
+    getPrjAll: () => PRJ_ALL,
+    getWardCentroid: getWardCentroid,
+    parsePolyStr: parsePolyStr,
+    fetchKmzOrKmlPoly: fetchKmzOrKmlPoly,
+    toDirectImgUrl: toDirectImgUrl
+  };
+
   /* Init */
   if($('bdg_prj')) $('bdg_prj').textContent = PRJ_ALL.length;
   renderOverview();
@@ -2935,6 +3595,8 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
       if(staffWrap) staffWrap.hidden = true;
       const progTab0 = document.getElementById('progtab');
       if(progTab0) progTab0.hidden = true;
+      const slideTab0 = document.getElementById('slidetab');
+      if(slideTab0) slideTab0.hidden = true;
       const cdtTab0 = document.getElementById('cdttab');
       if(cdtTab0) cdtTab0.hidden = true;
       if(admTab) admTab.hidden = true;
@@ -2944,9 +3606,9 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
       document.body.classList.remove('is-staff', 'is-admin');
       document.querySelectorAll('.admin-kmz-btn,#m3d_kmz,.admin-only-block').forEach(el=>{ el.hidden = true; });
       if(statusTxt) statusTxt.textContent = 'Chế độ Khách (Public) — Chưa đăng nhập';
-      // Nếu đang ở tab Đối chiếu (p6), Quản trị (p7) hoặc Tiến độ (p12) thì chuyển về Tổng quan
-      const p6 = document.getElementById('p6'), p7 = document.getElementById('p7'), p12 = document.getElementById('p12');
-      if((p6 && !p6.hidden) || (p7 && !p7.hidden) || (p12 && !p12.hidden)){
+      // Nếu đang ở tab Đối chiếu (p6), Quản trị (p7), Tiến độ (p12) hoặc Trình chiếu (p14) thì chuyển về Tổng quan
+      const p6 = document.getElementById('p6'), p7 = document.getElementById('p7'), p12 = document.getElementById('p12'), p14 = document.getElementById('p14');
+      if((p6 && !p6.hidden) || (p7 && !p7.hidden) || (p12 && !p12.hidden) || (p14 && !p14.hidden)){
         const t0 = document.querySelector('.tab[data-p="p0"]');
         if(t0) t0.click();
       }
@@ -2984,15 +3646,17 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     document.body.classList.toggle('is-staff', isStaff);
     const staffWrap = document.getElementById('staff_nav_wrap');
     const progTab = document.getElementById('progtab');
+    const slideTab = document.getElementById('slidetab');
     if(staffWrap) staffWrap.hidden = !isStaff;
     if(progTab) progTab.hidden = !isAdmin;
+    if(slideTab) slideTab.hidden = !isAdmin;
     const cdtTab = document.getElementById('cdttab');
     if(cdtTab) cdtTab.hidden = !isStaff;
     if(admTab) admTab.hidden = !isStaff;
     if(!isStaff){ const p13=document.getElementById('p13'); if(p13 && !p13.hidden){ const t0=document.querySelector('.tab[data-p="p1"]'); if(t0) t0.click(); } }
     if(!isAdmin){
-      const p12 = document.getElementById('p12');
-      if(p12 && !p12.hidden){ const t0 = document.querySelector('.tab[data-p="p0"]'); if(t0) t0.click(); }
+      const p12 = document.getElementById('p12'), p14 = document.getElementById('p14');
+      if((p12 && !p12.hidden) || (p14 && !p14.hidden)){ const t0 = document.querySelector('.tab[data-p="p0"]'); if(t0) t0.click(); }
     }
     if(admBox) admBox.hidden = !isStaff;
     if(admCtrl) admCtrl.hidden = (role !== 'admin');
@@ -6043,6 +6707,937 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     if(e.target.id === 'v66_q_search') renderQueueTable();
     else if(e.target.id === 'v66_st_search') renderStaffSearch(e.target.value);
     else if(e.target.id === 'v66_acc_search') renderAccessPanel();
+  });
+})();
+</script>
+
+
+<script>
+(function(){
+  /* =========================================================================
+   * MÔ-ĐUN TAB TRÌNH CHIẾU BÁO CÁO DỰ ÁN NOXH DÀNH CHO ADMIN (#p14 - v6.7)
+   * ========================================================================= */
+  const CAT_LABELS = {
+    THUC_TE: '📷 Ảnh thực tế',
+    QHPK: '📐 QHPK 1/2000',
+    QHCT: '📐 QHCT 1/500',
+    '3D': '🏢 Phối cảnh 3D',
+    KMZ_IMG: '🗺️ Ranh giới / Vị trí'
+  };
+  const PRESET_KEY = 'noxh_briefing_presets_v67';
+
+  let P14 = {
+    projects: [],
+    activeIds: [],
+    deckName: 'Toàn bộ dự án CSDL',
+    curIdx: 0,
+    rightTab: 'real',
+    fontScale: 1.04,
+    showExtra: false,
+    mapInst: null,
+    mapIsSat: true,
+    loadedFromServer: false,
+    loading: false,
+    draftIds: [],
+    dragFrom: -1
+  };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const fmtN = n => Number(n || 0).toLocaleString('vi-VN');
+  const byMa = ma => P14.projects.find(x => x.ma === ma);
+  const getActiveList = () => P14.activeIds.map(byMa).filter(Boolean);
+
+  function getIdToken(){
+    try{ return (JSON.parse(localStorage.getItem('noxh_google_user_v1') || '{}')).idToken || ''; }catch(e){ return ''; }
+  }
+  async function apiV67(action, extra){
+    const url = (window.NOXH_CONFIG && window.NOXH_CONFIG.formActionUrl) || '';
+    const tok = getIdToken();
+    if(!url) throw new Error('Chưa cấu hình formActionUrl.');
+    if(!tok) throw new Error('Vui lòng đăng nhập tài khoản Google Quản trị viên (Admin) trước.');
+    const resp = await fetch(url, { method:'POST', body: JSON.stringify(Object.assign({ action: action, id_token: tok }, extra || {})) });
+    const data = await resp.json();
+    if(!data || !data.ok) throw new Error((data && data.error) || 'Lỗi phản hồi từ Apps Script v6.7');
+    return data;
+  }
+
+  /* Chuyển đổi PRJ_ALL thành danh sách nền tức thì trước khi tải dữ liệu nội bộ từ Apps Script */
+  function buildFallbackFromPrjAll(){
+    const br = window.__NOXH_SLIDE_BRIDGE__;
+    const list = (br && br.getPrjAll) ? br.getPrjAll() : [];
+    return list.map(p => {
+      const tt = String(p.tinhtrang || '');
+      let nhomCode = 'PREBUILD', nhomLabel = 'II.2. Đã chấp thuận, chưa khởi công';
+      if(p.group === 's3') { nhomCode = 'PROC'; nhomLabel = 'III.1. Đang làm thủ tục CTĐT'; }
+      else if(p.group === 's3_qh') { nhomCode = 'PLAN'; nhomLabel = 'III.2. Đã có QH, chưa đầu tư'; }
+      else if(tt.indexOf('1.') === 0 || tt.toLowerCase().indexOf('hoàn thành') >= 0) { nhomCode = 'DONE'; nhomLabel = 'I. Đã hoàn thành'; }
+      else if(tt.indexOf('2.') === 0 || tt.toLowerCase().indexOf('đang xây dựng') >= 0) { nhomCode = 'BUILD'; nhomLabel = 'II.1. Đang triển khai thi công'; }
+
+      const docs = [];
+      const seenU = {};
+      String(p.docLinksRaw || '').split(/\s*;\s*|\r?\n/).filter(Boolean).forEach(part => {
+        const m = part.match(/^\[([^\]]+)\]\s*(https?:\/\/\S+)/i);
+        if(m && !seenU[m[2]]){ seenU[m[2]] = true; docs.push({ label: m[1].trim(), url: m[2].trim() }); return; }
+        const u = part.match(/(https?:\/\/\S+)/i);
+        if(u && !seenU[u[1]]){ seenU[u[1]] = true; docs.push({ label: 'Tài liệu pháp lý (PDF)', url: u[1].trim() }); }
+      });
+      if(!docs.length && (p.ctdtPdf || p.planPdf)){
+        const u0 = p.ctdtPdf || p.planPdf;
+        if(/^https?:\/\//i.test(u0)) docs.push({ label: p.group === 's2' ? 'Văn bản QĐ CTĐT' : 'Hồ sơ Quy hoạch', url: u0 });
+      }
+
+      const v6 = p.v6 || {};
+      const tdLines = v6.tiendoVm ? String(v6.tiendoVm).split(/\r?\n+/).map(x=>x.trim()).filter(Boolean) : [];
+      if(!tdLines.length && p.tinhtrang) tdLines.push('Tình trạng hiện hành: ' + p.tinhtrang);
+      if(v6.quymoXD) tdLines.unshift('Quy mô xây dựng: ' + v6.quymoXD);
+
+      return {
+        ma: String(p.id || '').toUpperCase(),
+        group: p.group || 's2',
+        nhom_code: nhomCode,
+        nhom_label: nhomLabel,
+        ten: p.name || p.id,
+        cdt: p.cdt || 'Đang cập nhật',
+        phuong: p.phuong || '',
+        diaban: p.diaban || '',
+        dia_diem: [p.phuong, p.diaban].filter(Boolean).join(' · '),
+        dien_tich: p.dientich ? (Number(p.dientich).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' ha') : (v6.dientich ? (v6.dientich + ' ha') : '—'),
+        tong_can: Number(p.can) || 0,
+        can_ban: Number(p.ban) || 0,
+        can_thue: Number(p.thue) || 0,
+        nguon: p.nguon_ma || '',
+        phap_ly: v6.phaply || '—',
+        tmdt: v6.tongVon || '—',
+        docs: docs,
+        phan_ky: [],
+        trien_khai: tdLines,
+        vuong_mac: [],
+        de_xuat: [],
+        blocks: [],
+        lat: Number(p.lat),
+        lng: Number(p.lng),
+        hasExactGeo: !!p.hasExactGeo,
+        polygon: Array.isArray(p.polygon) ? p.polygon : [],
+        imgReal: (p.imgReal || []).map((im, i) => ({ uid: 'fb_r_' + i, cat: 'THUC_TE', month: im.month || '', cap: im.cap || 'Ảnh thực tế', url: im.url, rawUrl: im.rawUrl || im.url })),
+        imgPlan3d: (p.img3d || []).map((im, i) => ({ uid: 'fb_3d_' + i, cat: '3D', month: '', cap: im.cap || 'Phối cảnh 3D', url: im.url, rawUrl: im.rawUrl || im.url }))
+      };
+    });
+  }
+
+  /* Chuẩn hóa tọa độ & polygon từ server (không ước tính giả — nếu chưa có tọa độ dùng tâm phường/xã chuẩn xác) */
+  function hydrateProjectGeo(p){
+    const br = window.__NOXH_SLIDE_BRIDGE__;
+    const prjAll = (br && br.getPrjAll) ? br.getPrjAll() : [];
+    const fallbackP = prjAll.find(x => String(x.id||'').toUpperCase() === p.ma);
+
+    if((p.lat == null || p.lng == null || isNaN(Number(p.lat)) || isNaN(Number(p.lng)))){
+      if(fallbackP && fallbackP.hasExactGeo && fallbackP.lat != null && fallbackP.lng != null){
+        p.lat = Number(fallbackP.lat);
+        p.lng = Number(fallbackP.lng);
+        p.hasExactGeo = true;
+      } else {
+        const wc = (br && br.getWardCentroid) ? br.getWardCentroid(p.phuong || '') : [16.0544, 108.2022];
+        p.lat = wc[0];
+        p.lng = wc[1];
+        p.hasExactGeo = false;
+      }
+    } else {
+      p.lat = Number(p.lat);
+      p.lng = Number(p.lng);
+    }
+
+    if(!Array.isArray(p.polygon) || p.polygon.length < 3){
+      if(p.polyRaw && br && br.parsePolyStr){
+        const parsed = br.parsePolyStr(p.polyRaw);
+        if(parsed && parsed.length >= 3){
+          p.polygon = parsed;
+          p.hasExactGeo = true;
+        } else if(/^https?:\/\//i.test(p.polyRaw) && br.fetchKmzOrKmlPoly){
+          p.polygon = [];
+          br.fetchKmzOrKmlPoly(p.polyRaw).then(kPoly => {
+            if(kPoly && kPoly.length >= 3){
+              p.polygon = kPoly;
+              p.hasExactGeo = true;
+              const cur = getActiveList()[P14.curIdx];
+              if(cur && cur.ma === p.ma && (P14.rightTab === 'map' || P14.rightTab === 'split')) renderRightPane(p);
+            }
+          });
+        } else if(fallbackP && Array.isArray(fallbackP.polygon) && fallbackP.polygon.length >= 3){
+          p.polygon = fallbackP.polygon;
+        } else {
+          p.polygon = [];
+        }
+      } else if(fallbackP && Array.isArray(fallbackP.polygon) && fallbackP.polygon.length >= 3){
+        p.polygon = fallbackP.polygon;
+      } else {
+        p.polygon = [];
+      }
+    }
+    p.mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' + p.lat + ',' + p.lng;
+    return p;
+  }
+
+  /* =========================================================================
+   * BIỂU ĐỒ KHỐI 3D CHỒNG THEO NĂM — CHỐNG CHỒNG CHỮ 100%
+   * ========================================================================= */
+  function build3DChartSvg(phanKy){
+    const arr = (phanKy || []).filter(x => (Number(x.ban)||0) + (Number(x.thue)||0) > 0);
+    if(!arr.length){
+      return '<div style="text-align:center;padding:22px 8px;color:#64748b;font-size:13.5px">Chưa có phân kỳ dự kiến hoàn thành 2026–2030 trên CSDL.</div>';
+    }
+    const W = 580, H = 204;
+    const padL = 36, padR = 36, padT = 40, padB = 54;
+    const plotH = H - padT - padB;
+    const yBase = H - padB;
+    const maxV = Math.max(...arr.map(x => (Number(x.ban)||0) + (Number(x.thue)||0)), 1);
+    const slotW = (W - padL - padR) / arr.length;
+    const barW = Math.min(82, Math.max(48, slotW * 0.42));
+    const dx = 14, dy = 9;
+
+    let grid = '';
+    for(let g = 1; g <= 3; g++){
+      const gy = yBase - (plotH * g / 3);
+      grid += `<line x1="${padL - 8}" y1="${gy}" x2="${W - padR + 8}" y2="${gy}" stroke="#e2e8f0" stroke-dasharray="4 4" stroke-width="1"/>`;
+    }
+    const drawPrism = (x, yBottom, w, h, cFront, cSide, cTop, showTop) => {
+      const yTop = yBottom - h;
+      const front = `<rect x="${x}" y="${yTop}" width="${w}" height="${h}" fill="${cFront}"/>`;
+      const side = `<polygon points="${x+w},${yTop} ${x+w+dx},${yTop-dy} ${x+w+dx},${yBottom-dy} ${x+w},${yBottom}" fill="${cSide}"/>`;
+      const top = showTop ? `<polygon points="${x},${yTop} ${x+dx},${yTop-dy} ${x+w+dx},${yTop-dy} ${x+w},${yTop}" fill="${cTop}"/>` : '';
+      return front + side + top;
+    };
+
+    const bars = arr.map((x, i) => {
+      const ban = Number(x.ban) || 0;
+      const thue = Number(x.thue) || 0;
+      const tot = ban + thue;
+      const cx = padL + slotW * i + slotW / 2 - dx / 2;
+      const bx = cx - barW / 2;
+      const totH = Math.max(30, (tot / maxV) * plotH);
+      let banH = 0, thueH = 0;
+      if(ban > 0 && thue > 0){
+        banH = Math.max(16, (ban / tot) * totH);
+        thueH = Math.max(14, totH - banH);
+        const sc = totH / (banH + thueH);
+        banH *= sc; thueH *= sc;
+      } else if(ban > 0){
+        banH = totH;
+      } else {
+        thueH = totH;
+      }
+      const yBanTop = yBase - banH;
+      const yAllTop = yBase - (banH + thueH);
+      let s = `<polygon points="${bx+4},${yBase+4} ${bx+barW+dx+6},${yBase+4} ${bx+barW+dx+12},${yBase-dy+4} ${bx+dx+4},${yBase-dy+4}" fill="rgba(15,23,42,0.08)"/>`;
+      if(ban > 0){
+        s += drawPrism(bx, yBase, barW, banH, 'url(#p14GradSell)', '#0b2545', '#3b82f6', thue === 0);
+        if(banH >= 26) s += `<text x="${cx}" y="${yBase - banH/2 + 5}" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">${fmtN(ban)}</text>`;
+      }
+      if(thue > 0){
+        s += drawPrism(bx, yBanTop, barW, thueH, 'url(#p14GradRent)', '#b45309', '#fcd34d', true);
+        if(thueH >= 24) s += `<text x="${cx}" y="${yBanTop - thueH/2 + 5}" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${fmtN(thue)}</text>`;
+      }
+      const badgeCx = cx + dx / 2;
+      const badgeY = Math.max(18, yAllTop - dy - 10);
+      const totLabel = fmtN(tot) + ' căn';
+      const pillW = Math.max(66, totLabel.length * 8.2 + 16);
+      s += `<rect x="${badgeCx - pillW/2}" y="${badgeY - 15}" width="${pillW}" height="21" rx="10" fill="#0f294a"/>`;
+      s += `<text x="${badgeCx}" y="${badgeY - 1}" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">${totLabel}</text>`;
+
+      const lblCx = cx + dx / 2;
+      s += `<text x="${lblCx}" y="${yBase + 20}" text-anchor="middle" fill="#0f294a" font-size="14.5" font-weight="900">${x.nam}</text>`;
+      if(ban > 0 && thue > 0){
+        s += `<text x="${lblCx}" y="${yBase + 38}" text-anchor="middle" font-size="12" font-weight="700"><tspan fill="#1d4ed8">Bán: ${fmtN(ban)}</tspan><tspan fill="#94a3b8"> · </tspan><tspan fill="#b45309">Thuê: ${fmtN(thue)}</tspan></text>`;
+      } else if(ban > 0){
+        s += `<text x="${lblCx}" y="${yBase + 38}" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="700">Để bán: ${fmtN(ban)}</text>`;
+      } else {
+        s += `<text x="${lblCx}" y="${yBase + 38}" text-anchor="middle" fill="#b45309" font-size="12" font-weight="700">Cho thuê: ${fmtN(thue)}</text>`;
+      }
+      return s;
+    }).join('');
+
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:208px;display:block">
+      <defs>
+        <linearGradient id="p14GradSell" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#133a6e"/></linearGradient>
+        <linearGradient id="p14GradRent" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+      </defs>
+      ${grid}
+      <line x1="${padL - 8}" y1="${yBase}" x2="${W - padR + 8}" y2="${yBase}" stroke="#94a3b8" stroke-width="1.6"/>
+      ${bars}
+    </svg>`;
+  }
+
+  function getRecent3MonthGroups(imgs){
+    const byM = {};
+    (imgs || []).forEach((im, idx) => {
+      const k = im.month || '0000-00';
+      if(!byM[k]) byM[k] = [];
+      byM[k].push(Object.assign({ _origIdx: idx }, im));
+    });
+    const keys = Object.keys(byM).sort((a, b) => b.localeCompare(a)).slice(0, 3);
+    return keys.map(k => {
+      const lbl = (k && k !== '0000-00') ? ('Tháng ' + k.split('-').reverse().join('/')) : 'Ảnh đã cập nhật trước đó';
+      return { key: k, label: lbl, items: byM[k] };
+    });
+  }
+
+  function populateSelect(){
+    const list = getActiveList();
+    if(!$('p14_sel_prj')) return;
+    $('p14_sel_prj').innerHTML = list.map((p, i) => `<option value="${i}">${i+1}. [${esc(p.ma)}] ${esc(p.ten)}</option>`).join('');
+    $('p14_sel_prj').value = String(P14.curIdx);
+    $('p14_deck_tag').textContent = `Đợt: ${P14.deckName} (${list.length} DA)`;
+  }
+
+  function renderProject(resetRightTab){
+    const list = getActiveList();
+    if(!list.length) return;
+    if(P14.curIdx < 0) P14.curIdx = 0;
+    if(P14.curIdx >= list.length) P14.curIdx = list.length - 1;
+    const p = list[P14.curIdx];
+
+    $('p14_sel_prj').value = String(P14.curIdx);
+    $('p14_lbl_idx').textContent = `${P14.curIdx + 1} / ${list.length}`;
+    $('p14_btn_prev').disabled = (P14.curIdx === 0);
+    $('p14_btn_next').disabled = (P14.curIdx === list.length - 1);
+
+    const badge = $('p14_badge');
+    badge.textContent = `Dự án số ${P14.curIdx + 1}/${list.length} · ${p.nhom_label}`;
+    badge.className = 'p14-stt ' + (p.nhom_code==='DONE'?'done':(p.nhom_code==='BUILD'?'build':(p.nhom_code==='PREBUILD'?'pre':(p.nhom_code==='PROC'?'proc':'plan'))));
+
+    const rentOnly = (p.can_ban === 0 && p.can_thue > 0);
+    $('p14_mpills').innerHTML = [
+      `<span class="p14-mpill">${esc(p.ma)}</span>`,
+      p.nguon ? `<span class="p14-mpill">${esc(p.nguon)}</span>` : '',
+      rentOnly ? `<span class="p14-mpill rent">🔒 Chỉ cho thuê</span>` : ''
+    ].join('');
+
+    $('p14_title').textContent = p.ten;
+    $('p14_kpi_tot').textContent = fmtN(p.tong_can) + ' căn';
+    $('p14_kpi_sell').textContent = fmtN(p.can_ban) + ' căn';
+    $('p14_kpi_rent').textContent = fmtN(p.can_thue) + ' căn';
+    $('p14_kpi_area').textContent = p.dien_tich || '—';
+
+    $('p14_kv_cdt').textContent = p.cdt || 'Chưa cập nhật';
+    $('p14_kv_dd').textContent = p.dia_diem || '—';
+    $('p14_kv_pl').textContent = p.phap_ly || '—';
+    $('p14_kv_von').textContent = p.tmdt || '—';
+    $('p14_row_pl').hidden = !P14.showExtra;
+    $('p14_row_von').hidden = !P14.showExtra;
+
+    const docs = p.docs || [];
+    if(docs.length){
+      $('p14_docs_strip').innerHTML = `<span class="p14-docs-lbl">📄 Hồ sơ pháp lý công khai:</span>` +
+        docs.map((d, di) => `<button type="button" class="p14-doc-btn" data-doc-idx="${di}">📄 ${esc(d.label)} ↗</button>`).join('');
+    } else {
+      $('p14_docs_strip').innerHTML = `<span class="p14-docs-lbl">📄 Hồ sơ pháp lý công khai:</span><span style="font-size:12.5px;color:#64748b">Chưa công khai tệp PDF trên sheet APP</span>`;
+    }
+
+    $('p14_chart_wrap').innerHTML = build3DChartSvg(p.phan_ky);
+    $('p14_btn_blocks').textContent = `📋 Tiến độ từng khối (${(p.blocks||[]).length})`;
+
+    const mkList = arr => (arr && arr.length)
+      ? `<ul>${arr.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
+      : '<span style="color:#64748b">Chưa ghi nhận.</span>';
+    $('p14_n_tk').innerHTML = mkList(p.trien_khai);
+    $('p14_n_vm').innerHTML = mkList(p.vuong_mac);
+    $('p14_n_dx').innerHTML = mkList(p.de_xuat);
+
+    if(resetRightTab){
+      if((p.imgReal || []).length > 0) P14.rightTab = 'real';
+      else if((p.imgPlan3d || []).length > 0) P14.rightTab = 'split';
+      else P14.rightTab = 'map';
+    }
+    renderRightPane(p);
+  }
+
+  function destroyMap(){
+    if(P14.mapInst){ try{ P14.mapInst.remove(); }catch(e){} P14.mapInst = null; }
+  }
+
+  function initLeafletMap(p){
+    destroyMap();
+    const el = $('p14_brief_map');
+    if(!el) return;
+    if(typeof L === 'undefined'){
+      el.innerHTML = '<div style="padding:24px;text-align:center;color:#475569;font-size:13.5px">🌐 Chưa tải được thư viện bản đồ Leaflet.</div>';
+      return;
+    }
+    const zInit = (p.polygon && p.polygon.length >= 3) ? 16 : (p.hasExactGeo ? 15 : 14);
+    P14.mapInst = L.map(el, { zoomControl: true, attributionControl: false }).setView([p.lat, p.lng], zInit);
+    const tileSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&gl=VN&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 20 });
+    const tileOsm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
+    (P14.mapIsSat ? tileSat : tileOsm).addTo(P14.mapInst);
+
+    if(p.polygon && p.polygon.length >= 3){
+      const poly = L.polygon(p.polygon, { color: '#dc2626', weight: 3.5, fillColor: '#ef4444', fillOpacity: 0.24 }).addTo(P14.mapInst);
+      poly.bindTooltip(`<b>${esc(p.ma)}</b> · ${esc(p.dien_tich)}`, { sticky: true });
+      P14.mapInst.fitBounds(poly.getBounds(), { padding: [36, 36] });
+    } else {
+      const mk = L.marker([p.lat, p.lng]).addTo(P14.mapInst);
+      mk.bindTooltip(`<b>${esc(p.ten)}</b><br>${esc(p.dia_diem)}`, { direction: 'top', offset: [0, -18] });
+    }
+    setTimeout(() => { if(P14.mapInst) P14.mapInst.invalidateSize(); }, 150);
+  }
+
+  function renderPhotoCardHtml(im, p, opts){
+    opts = opts || {};
+    const url = im.url || '';
+    const catTxt = CAT_LABELS[im.cat] || '🖼️ Hình ảnh';
+    const isContain = opts.contain || (im.cat === 'QHPK' || im.cat === 'QHCT' || im.cat === '3D' || im.cat === 'KMZ_IMG');
+    const delBtn = (im.isUserAdded && im.fileId)
+      ? `<button type="button" class="p14-del" data-del-list="${im.cat==='THUC_TE'?'real':'plan'}" data-del-fid="${esc(im.fileId)}" data-del-uid="${esc(im.uid)}">✕ Xóa</button>`
+      : '';
+    return `<div class="p14-pcard ${opts.fillH ? 'fill-h' : ''}" data-lb-url="${esc(url)}" data-lb-cap="${esc(im.cap || p.ten)}">
+      <div class="p14-pimg ${isContain ? 'contain light-bg' : ''}">
+        <img src="${esc(url)}" data-fid="${esc(im.fileId||'')}" referrerpolicy="no-referrer" alt="${esc(im.cap || 'Ảnh dự án')}" loading="lazy">
+        <span class="p14-cat-bdg">${esc(catTxt)}</span>
+        ${delBtn}
+      </div>
+      <div class="p14-pcap">
+        <span>${esc(im.cap || 'Ảnh dự án')}</span>
+        <span style="font-size:11.5px;color:#0284c7;white-space:nowrap">🔍 Phóng to</span>
+      </div>
+    </div>`;
+  }
+
+  /* Dự phòng nạp base64 cho ảnh Drive nội bộ nếu trình duyệt chặn cookie bên thứ ba */
+  function attachImgFallbackHandlers(container){
+    if(!container) return;
+    container.querySelectorAll('img[data-fid]').forEach(img => {
+      const fid = img.getAttribute('data-fid');
+      if(!fid) return;
+      img.onerror = function(){
+        if(this.dataset.triedB64) return;
+        this.dataset.triedB64 = '1';
+        apiV67('v67_slide_img_b64', { fileId: fid }).then(res => {
+          if(res && res.dataUrl){
+            this.src = res.dataUrl;
+            const card = this.closest('.p14-pcard');
+            if(card) card.dataset.lbUrl = res.dataUrl;
+          }
+        }).catch(()=>{});
+      };
+    });
+  }
+
+  function renderRightPane(p){
+    destroyMap();
+    document.querySelectorAll('#p14_rtabs .p14-rtab').forEach(b => b.classList.toggle('on', b.dataset.rt === P14.rightTab));
+    const body = $('p14_rbody');
+    const geoNoteHtml = !p.hasExactGeo
+      ? `<div class="p14-map-note">📍 Vị trí mô phỏng theo tâm ${esc(p.phuong || 'phường/xã')} (chưa nhập tọa độ chi tiết)</div>`
+      : '';
+
+    if(P14.rightTab === 'real'){
+      const groups = getRecent3MonthGroups(p.imgReal || []);
+      if(!groups.length){
+        body.innerHTML = `<div style="margin:auto;text-align:center;padding:28px;color:#475569;background:#fff;border:2px dashed #cbd5e1;border-radius:12px;max-width:480px">
+          <div style="font-size:32px;margin-bottom:8px">📷</div>
+          <b style="font-size:15.5px;color:#0f294a">Dự án chưa có ảnh thực tế thi công</b>
+          <p style="font-size:13px;margin:8px 0 14px;line-height:1.5">Với dự án chưa khởi công, bấm <b>⚡ Chia đôi (Vệ tinh + QH)</b> hoặc bấm <b>📎 Kẹp &amp; Lưu ảnh trình chiếu</b> để bổ sung ngay ảnh QHPK / QHCT / hiện trạng.</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button type="button" class="p14-mini" id="p14_go_split">⚡ Xem Vệ tinh + Quy hoạch</button>
+            <button type="button" class="p14-mini" id="p14_go_up" style="background:#dcfce7;color:#166534;border-color:#4ade80">📎 Kẹp ảnh mới ngay</button>
+          </div>
+        </div>`;
+        if($('p14_go_split')) $('p14_go_split').onclick = () => { P14.rightTab = 'split'; renderRightPane(p); };
+        if($('p14_go_up')) $('p14_go_up').onclick = openUploadModal;
+        return;
+      }
+      const onlyOneTotal = (groups.length === 1 && groups[0].items.length === 1);
+      body.innerHTML = groups.map(g => {
+        const single = g.items.length === 1;
+        return `<div class="p14-msec ${onlyOneTotal ? 'fill-one' : ''}">
+          <div class="p14-mhead"><span>📅 ${esc(g.label)} (${g.items.length} ảnh)</span></div>
+          <div class="p14-pgrid ${single ? 'single-fill' : ''}">${g.items.map(im => renderPhotoCardHtml(im, p, { fillH: onlyOneTotal })).join('')}</div>
+        </div>`;
+      }).join('');
+      attachImgFallbackHandlers(body);
+    } else if(P14.rightTab === 'map'){
+      body.innerHTML = `<div class="p14-map-wrap">
+        <div id="p14_brief_map"></div>
+        ${geoNoteHtml}
+        <div class="p14-map-float">
+          <button type="button" id="p14_toggle_sat">${P14.mapIsSat ? '🗺️ Đường phố' : '🛰️ Vệ tinh'}</button>
+          <a href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>
+        </div>
+      </div>`;
+      initLeafletMap(p);
+      $('p14_toggle_sat').onclick = () => { P14.mapIsSat = !P14.mapIsSat; renderRightPane(p); };
+    } else if(P14.rightTab === 'plan'){
+      const list = p.imgPlan3d || [];
+      if(!list.length){
+        body.innerHTML = `<div style="margin:auto;text-align:center;padding:28px;background:#fff;border:2px dashed #cbd5e1;border-radius:12px">
+          <b style="font-size:15px;color:#0f294a">Chưa cập nhật ảnh Quy hoạch (QHPK / QHCT 1/500) hoặc Phối cảnh 3D.</b><br><br>
+          <button type="button" class="p14-mini" id="p14_up_plan" style="background:#dcfce7;color:#166534;border-color:#4ade80">📎 Kẹp ảnh QHPK / QHCT / 3D ngay</button>
+        </div>`;
+        if($('p14_up_plan')) $('p14_up_plan').onclick = openUploadModal;
+        return;
+      }
+      const single = list.length === 1;
+      body.innerHTML = `<div class="p14-pgrid ${single ? 'single-fill' : ''}">${list.map(im => renderPhotoCardHtml(im, p, { fillH: single, contain: true })).join('')}</div>`;
+      attachImgFallbackHandlers(body);
+    } else if(P14.rightTab === 'split'){
+      const bottomImg = (p.imgPlan3d && p.imgPlan3d[0]) || (p.imgReal && p.imgReal[0]) || null;
+      const bottomHtml = bottomImg
+        ? renderPhotoCardHtml(bottomImg, p, { fillH: true, contain: true })
+        : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;border:2px dashed #cbd5e1;border-radius:10px;color:#475569;font-size:13.5px">
+             <span>Chưa có ảnh Quy hoạch / Thực tế đi kèm</span>
+             <button type="button" class="p14-mini" id="p14_up_split" style="background:#dcfce7;color:#166534;border-color:#4ade80">📎 Kẹp ảnh QHPK / QHCT / 3D</button>
+           </div>`;
+      body.innerHTML = `<div class="p14-split">
+        <div class="p14-map-wrap">
+          <div id="p14_brief_map"></div>
+          ${geoNoteHtml}
+          <div class="p14-map-float">
+            <button type="button" id="p14_toggle_sat">${P14.mapIsSat ? '🗺️ Đường phố' : '🛰️ Vệ tinh'}</button>
+            <a href="${esc(p.mapsUrl)}" target="_blank" rel="noopener">📍 Google Maps ↗</a>
+          </div>
+        </div>
+        ${bottomHtml}
+      </div>`;
+      initLeafletMap(p);
+      $('p14_toggle_sat').onclick = () => { P14.mapIsSat = !P14.mapIsSat; renderRightPane(p); };
+      if($('p14_up_split')) $('p14_up_split').onclick = openUploadModal;
+      attachImgFallbackHandlers(body);
+    }
+  }
+
+  /* =========================================================================
+   * MODAL CHỌN & SẮP XẾP DỰ ÁN ĐỢT BÁO CÁO (PLAYLIST + DRAG & DROP + PRESETS)
+   * ========================================================================= */
+  function loadPresets(){
+    try{ return JSON.parse(localStorage.getItem(PRESET_KEY) || '[]'); }catch(e){ return []; }
+  }
+  function renderPresetDropdown(){
+    const ps = loadPresets();
+    $('p14_pl_presets').innerHTML = '<option value="">-- Chọn kịch bản đã lưu (' + ps.length + ') --</option>' +
+      ps.map((x, idx) => `<option value="${idx}">${esc(x.name)} (${x.ids.length} DA)</option>`).join('');
+  }
+  function renderPlaylistModal(){
+    const grp = $('p14_pl_flt').value;
+    const q = ($('p14_pl_search').value || '').toLowerCase().trim();
+    const src = P14.projects.filter(p => {
+      if(grp !== 'ALL' && p.nhom_code !== grp) return false;
+      if(q && (p.ten + ' ' + p.ma + ' ' + p.cdt).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    $('p14_pl_src').innerHTML = src.map(p => {
+      const checked = P14.draftIds.indexOf(p.ma) >= 0;
+      return `<label class="p14-pl-it" style="cursor:pointer;${checked?'background:#eff6ff;border-color:#93c5fd':''}">
+        <div style="display:flex;align-items:flex-start;gap:8px">
+          <input type="checkbox" class="p14-pl-chk" data-ma="${esc(p.ma)}" ${checked?'checked':''} style="margin-top:3px;width:16px;height:16px">
+          <div>
+            <b style="color:#0f294a">[${esc(p.ma)}] ${esc(p.ten)}</b><br>
+            <small style="color:#475569">${esc(p.nhom_label)} · ${fmtN(p.tong_can)} căn</small>
+          </div>
+        </div>
+      </label>`;
+    }).join('') || '<div style="padding:16px;text-align:center;color:#64748b">Không có dự án phù hợp.</div>';
+
+    $('p14_pl_cnt').textContent = `Thứ tự trình chiếu (${P14.draftIds.length} dự án)`;
+    $('p14_pl_ord').innerHTML = P14.draftIds.map((ma, i) => {
+      const p = byMa(ma); if(!p) return '';
+      return `<div class="p14-pl-it drag-item" draggable="true" data-ord-idx="${i}">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <span class="p14-pl-ord">${i + 1}</span>
+          <div style="min-width:0">
+            <b style="color:#0f294a;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.ten)}</b>
+            <small style="color:#64748b">${esc(p.ma)} · ${fmtN(p.tong_can)} căn</small>
+          </div>
+        </div>
+        <div class="p14-pl-acts">
+          <button type="button" data-mv="up" data-i="${i}" ${i===0?'disabled':''} title="Đưa lên">▲</button>
+          <button type="button" data-mv="dn" data-i="${i}" ${i===P14.draftIds.length-1?'disabled':''} title="Đưa xuống">▼</button>
+          <button type="button" data-mv="rm" data-i="${i}" style="color:#b91c1c" title="Bỏ chọn">✕</button>
+        </div>
+      </div>`;
+    }).join('') || '<div style="padding:20px;text-align:center;color:#64748b">Chưa chọn dự án nào. Hãy tick ở cột bên trái.</div>';
+  }
+  function openPlaylistModal(){
+    P14.draftIds = P14.activeIds.slice();
+    $('p14_pl_name').value = P14.deckName;
+    renderPresetDropdown();
+    renderPlaylistModal();
+    $('p14_pl_modal').classList.add('open');
+  }
+
+  /* =========================================================================
+   * MODAL KẸP & LƯU ẢNH TRÌNH CHIẾU LÊN DRIVE (v6.7)
+   * ========================================================================= */
+  function compressSlideImage(file){
+    return new Promise((resolve, reject) => {
+      const rd = new FileReader();
+      rd.onerror = () => reject(new Error('Không đọc được tệp ảnh.'));
+      rd.onload = ev => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Định dạng ảnh không hợp lệ.'));
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width, h = img.height;
+          if(w > maxDim || h > maxDim){
+            if(w >= h){ h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = cv.toDataURL('image/jpeg', 0.82);
+          resolve({ dataUrl: dataUrl, b64: dataUrl.split(',')[1] });
+        };
+        img.src = ev.target.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  }
+
+  function openUploadModal(){
+    const p = getActiveList()[P14.curIdx]; if(!p) return;
+    $('p14_up_title').textContent = `📎 Kẹp & Lưu ảnh trình chiếu — ${p.ma}`;
+    $('p14_up_files').value = '';
+    $('p14_up_cap').value = '';
+    $('p14_up_cat').value = (P14.rightTab === 'real') ? 'THUC_TE' : 'QHPK';
+    $('p14_up_month').value = new Date().toISOString().slice(0, 7);
+    $('p14_up_month_wrap').style.display = ($('p14_up_cat').value === 'THUC_TE') ? 'flex' : 'none';
+    $('p14_up_msg').textContent = 'Ảnh tải lên sẽ được tự động nén gọn (~1600px JPEG) và lưu thẳng vào thư mục Drive của dự án (chống trùng MD5), tự nạp lại trong các lần họp sau.';
+    $('p14_up_modal').classList.add('open');
+  }
+
+  async function handleConfirmUpload(){
+    const files = Array.from($('p14_up_files').files || []);
+    if(!files.length){ alert('Vui lòng chọn ít nhất 1 tệp ảnh.'); return; }
+    const p = getActiveList()[P14.curIdx]; if(!p) return;
+    const cat = $('p14_up_cat').value;
+    const month = $('p14_up_month').value || new Date().toISOString().slice(0, 7);
+    const customCap = ($('p14_up_cap').value || '').trim();
+    const folderMode = $('p14_up_folder').value;
+    const isPub = $('p14_up_pub').checked;
+    const btn = $('p14_up_confirm');
+    const msg = $('p14_up_msg');
+
+    btn.disabled = true;
+    let okCount = 0;
+    try{
+      for(let i = 0; i < files.length; i++){
+        btn.textContent = `⏳ Đang nén & lưu (${i+1}/${files.length})...`;
+        msg.textContent = `Đang xử lý ảnh ${i+1}/${files.length}: ${files[i].name}...`;
+        const comp = await compressSlideImage(files[i]);
+        const lblM = 'Tháng ' + month.split('-').reverse().join('/');
+        const finalCap = (cat === 'THUC_TE')
+          ? (customCap ? (customCap + ' · ' + lblM) : ('Ảnh thực tế · ' + lblM))
+          : (customCap || ((CAT_LABELS[cat] || 'Hình ảnh') + ' — ' + files[i].name));
+
+        const res = await apiV67('v67_slide_upload_img', {
+          pid: p.ma,
+          cat: cat,
+          month: month,
+          cap: finalCap,
+          folderMode: folderMode,
+          isPublic: isPub,
+          seq: String(i + 1).padStart(2, '0'),
+          b64: comp.b64
+        });
+        const item = Object.assign({}, res.item, { url: comp.dataUrl });
+        if(cat === 'THUC_TE'){
+          if(!p.imgReal) p.imgReal = [];
+          p.imgReal = p.imgReal.filter(x => x.fileId !== item.fileId);
+          p.imgReal.unshift(item);
+        } else {
+          if(!p.imgPlan3d) p.imgPlan3d = [];
+          p.imgPlan3d = p.imgPlan3d.filter(x => x.fileId !== item.fileId);
+          p.imgPlan3d.unshift(item);
+        }
+        okCount++;
+      }
+      $('p14_up_modal').classList.remove('open');
+      $('p14_foot_status').textContent = `✅ Đã lưu ${okCount} ảnh vào [${p.ma}] (${folderMode==='SUBFOLDER'?'_TRINH_CHIEU':'Thư mục dự án'}${isPub?' · Công khai APP':''})`;
+      P14.rightTab = (cat === 'THUC_TE') ? 'real' : (P14.rightTab === 'split' ? 'split' : 'plan');
+      renderRightPane(p);
+    }catch(err){
+      msg.innerHTML = `<span style="color:#b91c1c;font-weight:700">❌ Lỗi tải ảnh: ${esc(err.message || err)}</span>`;
+    }finally{
+      btn.disabled = false;
+      btn.textContent = '⬆️ Lưu Drive & Đưa lên Slide';
+    }
+  }
+
+  function openBlocksModal(){
+    const p = getActiveList()[P14.curIdx]; if(!p) return;
+    $('p14_blk_title').textContent = `Tiến độ từng Khối / Tòa — ${p.ma} (${p.ten})`;
+    const rows = (p.blocks || []).map(b => {
+      const ban = (b.loai === 'Thuê') ? 0 : (Number(b.can) || 0);
+      const thue = (b.loai === 'Thuê') ? (Number(b.can) || 0) : 0;
+      return `<tr>
+        <td><b>${esc(b.khoi)}</b></td>
+        <td><b>${fmtN(b.can || 0)}</b><br><small style="color:#475569">${esc(b.loai || 'Bán')}${b.scope && b.scope !== 'Chính thức' ? (' · ' + esc(b.scope)) : ''}</small></td>
+        <td>${esc(b.cn_qd || '—')}${b.han_tp ? ('<br><small style="color:#b45309">TP: '+esc(b.han_tp)+'</small>') : ''}</td>
+        <td>${b.kc_tt ? ('Đã KC: <b>'+esc(b.kc_tt)+'</b>') : (b.kc_dk ? ('DK KC: '+esc(b.kc_dk)) : '—')}</td>
+        <td>${b.xac_nhan ? ('<b>'+esc(b.cn_tt)+'</b>') : (esc(b.cn_dk || '—'))}</td>
+        <td><span class="p14-st-tag ${esc(b.alert||'ok')}">${esc(b.alert_txt||'⚪ Đúng tiến độ')}</span></td>
+      </tr>`;
+    }).join('');
+    $('p14_blk_body').innerHTML = `<table class="p14-blk-tbl">
+      <tr><th>Khối / Tòa</th><th>Quy mô</th><th>Hạn QĐ / TP</th><th>Khởi công</th><th>Cất nóc (TT/DK)</th><th>Cảnh báo 3 tầng</th></tr>
+      ${rows || '<tr><td colspan="6" style="text-align:center;color:#64748b">Dự án chưa chia dòng khối trên sheet TIEN_DO_KHOI.</td></tr>'}
+    </table>`;
+    $('p14_blk_modal').classList.add('open');
+  }
+
+  function toggleFullscreen(){
+    const docEl = document.documentElement;
+    if(!document.fullscreenElement){
+      if(docEl.requestFullscreen) docEl.requestFullscreen().catch(() => document.body.classList.toggle('p14-fs'));
+      else document.body.classList.toggle('p14-fs');
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+    }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    const on = !!document.fullscreenElement && !$('p14').hidden;
+    document.body.classList.toggle('p14-fs', on);
+    if($('p14_btn_full')) $('p14_btn_full').textContent = on ? '🗗 Thoát toàn màn' : '🖥️ Toàn màn hình';
+    setTimeout(() => { if(P14.mapInst) P14.mapInst.invalidateSize(); }, 180);
+  });
+
+  async function loadV67SlideData(force){
+    if(P14.loading) return;
+    if(P14.loadedFromServer && !force) return;
+    P14.loading = true;
+    const stEl = $('p14_foot_status');
+    const syncBtn = $('p14_btn_sync');
+    if(stEl) stEl.textContent = '⏳ Đang đồng bộ dữ liệu nội bộ S1 + S2/S3 + TIEN_DO_KHOI + Drive...';
+    if(syncBtn){ syncBtn.disabled = true; syncBtn.textContent = '⏳ Đang đồng bộ...'; }
+    try{
+      const res = await apiV67('v67_slide_data');
+      const prevMa = (getActiveList()[P14.curIdx] || {}).ma || '';
+      const wasAll = (P14.activeIds.length === P14.projects.length);
+      P14.projects = (res.projects || []).map(hydrateProjectGeo);
+      P14.loadedFromServer = true;
+      if(wasAll || !P14.activeIds.length){
+        P14.activeIds = P14.projects.map(p => p.ma);
+        P14.deckName = 'Toàn bộ dự án CSDL';
+      } else {
+        P14.activeIds = P14.activeIds.filter(ma => !!byMa(ma));
+        if(!P14.activeIds.length) P14.activeIds = P14.projects.map(p => p.ma);
+      }
+      if(prevMa){
+        const nIdx = getActiveList().findIndex(x => x.ma === prevMa);
+        if(nIdx >= 0) P14.curIdx = nIdx;
+      }
+      populateSelect();
+      renderProject(true);
+      if(stEl) stEl.textContent = `✅ Đã đồng bộ ${P14.projects.length} dự án từ CSDL (${res.updatedAt || ''})`;
+    }catch(err){
+      if(stEl) stEl.textContent = `⚠️ Đang hiển thị dữ liệu nền Web App (${err.message || err})`;
+    }finally{
+      P14.loading = false;
+      if(syncBtn){ syncBtn.disabled = false; syncBtn.textContent = '🔄 Đồng bộ CSDL'; }
+    }
+  }
+
+  function ensureP14Initialized(){
+    if(!P14.projects.length){
+      P14.projects = buildFallbackFromPrjAll().map(hydrateProjectGeo);
+      P14.activeIds = P14.projects.map(p => p.ma);
+      P14.deckName = 'Toàn bộ dự án CSDL';
+      populateSelect();
+      renderProject(true);
+    } else {
+      setTimeout(() => { if(P14.mapInst) P14.mapInst.invalidateSize(); }, 120);
+    }
+    loadV67SlideData(false);
+  }
+
+  /* Gắn sự kiện điều khiển cho #p14 */
+  $('p14_btn_playlist').onclick = openPlaylistModal;
+  $('p14_btn_upload').onclick = openUploadModal;
+  $('p14_btn_sync').onclick = () => loadV67SlideData(true);
+  $('p14_sel_prj').onchange = () => { P14.curIdx = Number($('p14_sel_prj').value) || 0; renderProject(true); };
+  $('p14_btn_prev').onclick = () => { if(P14.curIdx > 0){ P14.curIdx--; renderProject(true); } };
+  $('p14_btn_next').onclick = () => { if(P14.curIdx < getActiveList().length - 1){ P14.curIdx++; renderProject(true); } };
+  $('p14_btn_full').onclick = toggleFullscreen;
+  $('p14_btn_print').onclick = () => {
+    document.body.classList.add('p14-printing');
+    window.print();
+    setTimeout(() => document.body.classList.remove('p14-printing'), 400);
+  };
+  $('p14_btn_extra').onclick = () => {
+    P14.showExtra = !P14.showExtra;
+    $('p14_row_pl').hidden = !P14.showExtra;
+    $('p14_row_von').hidden = !P14.showExtra;
+    $('p14_btn_extra').style.background = P14.showExtra ? '#0284c7' : '';
+  };
+  $('p14_btn_fs_dec').onclick = () => { P14.fontScale = Math.max(0.88, +(P14.fontScale - 0.07).toFixed(2)); $('p14').style.setProperty('--p14-fs', P14.fontScale); };
+  $('p14_btn_fs_inc').onclick = () => { P14.fontScale = Math.min(1.36, +(P14.fontScale + 0.07).toFixed(2)); $('p14').style.setProperty('--p14-fs', P14.fontScale); };
+  $('p14_btn_blocks').onclick = openBlocksModal;
+  $('p14_blk_close').onclick = () => $('p14_blk_modal').classList.remove('open');
+  $('p14_lb_close').onclick = () => $('p14_lb_modal').classList.remove('open');
+  $('p14_doc_close').onclick = () => $('p14_doc_modal').classList.remove('open');
+
+  ['p14_pl_modal','p14_up_modal','p14_blk_modal','p14_doc_modal','p14_lb_modal'].forEach(mid => {
+    $(mid).onclick = e => { if(e.target.id === mid) $(mid).classList.remove('open'); };
+  });
+
+  $('p14_rtabs').onclick = e => {
+    const b = e.target.closest('.p14-rtab'); if(!b) return;
+    P14.rightTab = b.dataset.rt;
+    renderRightPane(getActiveList()[P14.curIdx]);
+  };
+
+  $('p14_docs_strip').onclick = e => {
+    const btn = e.target.closest('.p14-doc-btn[data-doc-idx]'); if(!btn) return;
+    const p = getActiveList()[P14.curIdx]; if(!p) return;
+    const d = (p.docs || [])[Number(btn.dataset.docIdx)]; if(!d) return;
+    $('p14_doc_title').textContent = `📄 ${d.label} — ${p.ma}`;
+    $('p14_doc_body').innerHTML = `
+      <p style="margin-top:0"><b>Dự án:</b> ${esc(p.ten)}</p>
+      <p><b>Tài liệu pháp lý công khai (Cột S — sheet APP):</b> ${esc(d.label)}</p>
+      <div style="text-align:right;margin-top:12px">
+        <a class="p14-btn pri" href="${esc(d.url)}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">↗ Mở tệp PDF trên Google Drive</a>
+      </div>`;
+    $('p14_doc_modal').classList.add('open');
+  };
+
+  $('p14_rbody').onclick = async e => {
+    const delBtn = e.target.closest('.p14-del');
+    if(delBtn){
+      e.stopPropagation();
+      const p = getActiveList()[P14.curIdx]; if(!p) return;
+      const fid = delBtn.dataset.delFid;
+      const uid = delBtn.dataset.delUid;
+      if(!confirm('Xóa ảnh trình chiếu này khỏi slide và chuyển tệp vào thùng rác Drive?')) return;
+      try{
+        if(fid) await apiV67('v67_slide_delete_img', { fileId: fid });
+        if(delBtn.dataset.delList === 'real') p.imgReal = (p.imgReal || []).filter(x => x.uid !== uid && x.fileId !== fid);
+        else p.imgPlan3d = (p.imgPlan3d || []).filter(x => x.uid !== uid && x.fileId !== fid);
+        renderRightPane(p);
+      }catch(err){
+        alert('Lỗi xóa ảnh: ' + (err.message || err));
+      }
+      return;
+    }
+    const card = e.target.closest('.p14-pcard[data-lb-url]');
+    if(!card) return;
+    $('p14_lb_img').src = card.dataset.lbUrl;
+    $('p14_lb_txt').textContent = card.dataset.lbCap || '';
+    $('p14_lb_modal').classList.add('open');
+  };
+
+  /* Playlist modal events */
+  $('p14_pl_src').onchange = e => {
+    if(!e.target.classList.contains('p14-pl-chk')) return;
+    const ma = e.target.dataset.ma;
+    if(e.target.checked){ if(P14.draftIds.indexOf(ma) < 0) P14.draftIds.push(ma); }
+    else { P14.draftIds = P14.draftIds.filter(x => x !== ma); }
+    renderPlaylistModal();
+  };
+  $('p14_pl_flt').onchange = renderPlaylistModal;
+  $('p14_pl_search').oninput = renderPlaylistModal;
+  $('p14_pl_sel_all').onclick = () => {
+    document.querySelectorAll('#p14_pl_src .p14-pl-chk').forEach(cb => {
+      const ma = cb.dataset.ma;
+      if(P14.draftIds.indexOf(ma) < 0) P14.draftIds.push(ma);
+    });
+    renderPlaylistModal();
+  };
+  $('p14_pl_clear').onclick = () => { P14.draftIds = []; renderPlaylistModal(); };
+  $('p14_pl_reset').onclick = () => {
+    P14.draftIds = P14.projects.map(p => p.ma);
+    $('p14_pl_name').value = 'Toàn bộ dự án CSDL';
+    renderPlaylistModal();
+  };
+  $('p14_pl_ord').onclick = e => {
+    const btn = e.target.closest('button[data-mv]'); if(!btn) return;
+    const i = Number(btn.dataset.i), mv = btn.dataset.mv;
+    if(mv === 'up' && i > 0){ const t = P14.draftIds[i-1]; P14.draftIds[i-1] = P14.draftIds[i]; P14.draftIds[i] = t; }
+    else if(mv === 'dn' && i < P14.draftIds.length - 1){ const t = P14.draftIds[i+1]; P14.draftIds[i+1] = P14.draftIds[i]; P14.draftIds[i] = t; }
+    else if(mv === 'rm'){ P14.draftIds.splice(i, 1); }
+    renderPlaylistModal();
+  };
+  $('p14_pl_ord').addEventListener('dragstart', e => {
+    const el = e.target.closest('.drag-item'); if(!el) return;
+    P14.dragFrom = Number(el.dataset.ordIdx); el.classList.add('dragging');
+  });
+  $('p14_pl_ord').addEventListener('dragend', e => {
+    const el = e.target.closest('.drag-item'); if(el) el.classList.remove('dragging');
+    document.querySelectorAll('#p14_pl_ord .drag-over').forEach(x => x.classList.remove('drag-over'));
+  });
+  $('p14_pl_ord').addEventListener('dragover', e => {
+    e.preventDefault();
+    const el = e.target.closest('.drag-item');
+    document.querySelectorAll('#p14_pl_ord .drag-over').forEach(x => x.classList.remove('drag-over'));
+    if(el) el.classList.add('drag-over');
+  });
+  $('p14_pl_ord').addEventListener('drop', e => {
+    e.preventDefault();
+    const el = e.target.closest('.drag-item'); if(!el || P14.dragFrom < 0) return;
+    const toIdx = Number(el.dataset.ordIdx);
+    if(toIdx !== P14.dragFrom){
+      const [moved] = P14.draftIds.splice(P14.dragFrom, 1);
+      P14.draftIds.splice(toIdx, 0, moved);
+      renderPlaylistModal();
+    }
+    P14.dragFrom = -1;
+  });
+  $('p14_pl_save_preset').onclick = () => {
+    if(!P14.draftIds.length){ alert('Vui lòng chọn ít nhất 1 dự án trước khi lưu kịch bản.'); return; }
+    const nm = ($('p14_pl_name').value || '').trim() || ('Kịch bản ' + new Date().toLocaleDateString('vi-VN'));
+    const ps = loadPresets();
+    const ex = ps.findIndex(x => x.name === nm);
+    if(ex >= 0) ps[ex] = { name: nm, ids: P14.draftIds.slice() };
+    else ps.unshift({ name: nm, ids: P14.draftIds.slice() });
+    localStorage.setItem(PRESET_KEY, JSON.stringify(ps.slice(0, 15)));
+    renderPresetDropdown();
+    alert('✅ Đã lưu kịch bản "' + nm + '" (' + P14.draftIds.length + ' dự án).');
+  };
+  $('p14_pl_presets').onchange = () => {
+    const idx = $('p14_pl_presets').value; if(idx === '') return;
+    const item = loadPresets()[Number(idx)];
+    if(item){
+      P14.draftIds = item.ids.filter(ma => !!byMa(ma));
+      $('p14_pl_name').value = item.name;
+      renderPlaylistModal();
+    }
+  };
+  $('p14_pl_apply').onclick = () => {
+    if(!P14.draftIds.length){ alert('Cần chọn ít nhất 1 dự án để trình chiếu.'); return; }
+    P14.activeIds = P14.draftIds.slice();
+    P14.deckName = ($('p14_pl_name').value || '').trim() || 'Đợt báo cáo tùy chọn';
+    P14.curIdx = 0;
+    $('p14_pl_modal').classList.remove('open');
+    populateSelect();
+    renderProject(true);
+  };
+  $('p14_pl_close').onclick = $('p14_pl_cancel').onclick = () => $('p14_pl_modal').classList.remove('open');
+
+  /* Upload modal events */
+  $('p14_up_cat').onchange = () => {
+    $('p14_up_month_wrap').style.display = ($('p14_up_cat').value === 'THUC_TE') ? 'flex' : 'none';
+  };
+  $('p14_up_confirm').onclick = handleConfirmUpload;
+  $('p14_up_close').onclick = $('p14_up_cancel').onclick = () => $('p14_up_modal').classList.remove('open');
+
+  /* Kích hoạt khi bấm Tab Trình chiếu báo cáo (#p14) */
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('.tab[data-p="p14"]') : null;
+    if(t) ensureP14Initialized();
+  });
+
+  /* Phím tắt chỉ chạy khi đang mở Tab #p14 */
+  document.addEventListener('keydown', e => {
+    const p14El = $('p14');
+    if(!p14El || p14El.hidden) return;
+    if(e.target && ['INPUT','SELECT','TEXTAREA'].indexOf(e.target.tagName) >= 0) return;
+    if(e.key === 'ArrowRight'){ if(P14.curIdx < getActiveList().length - 1){ P14.curIdx++; renderProject(true); } }
+    else if(e.key === 'ArrowLeft'){ if(P14.curIdx > 0){ P14.curIdx--; renderProject(true); } }
+    else if(e.key === 'f' || e.key === 'F'){ toggleFullscreen(); }
+    else if(e.key === 'Escape'){
+      ['p14_pl_modal','p14_up_modal','p14_blk_modal','p14_doc_modal','p14_lb_modal'].forEach(mid => $(mid).classList.remove('open'));
+    }
   });
 })();
 </script>
