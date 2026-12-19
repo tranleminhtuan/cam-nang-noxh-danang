@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.7)</title>
+<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.7.1)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
@@ -766,7 +766,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
 <nav class="sb" id="sb" aria-label="Điều hướng chính">
   <div class="sb-brand">
     <div class="sb-logo">ĐN</div>
-    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.7 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
+    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.7.1 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
   </div>
   <div class="sb-nav" role="tablist" style="margin-top:8px">
     <button class="tab" role="tab" aria-selected="true" data-p="p0" data-t="Tổng quan & Phân bố cung – cầu NOXH"><span class="ic">📊</span>Tổng quan & Phân bố</button>
@@ -790,7 +790,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
   </div>
   <div class="sb-foot">
     Bản thử nghiệm nội bộ · Tra cứu tự động theo bộ văn bản (chỉ mang tính tham khảo).<br>
-    CSDL NOXH v3 (Web App v6.7): 14/12/2026 · Pháp lý: 13/11/2026.
+    CSDL NOXH v3 (Web App v6.7.1): 20/12/2026 · Pháp lý: 13/11/2026.
   </div>
 </nav>
 
@@ -3219,6 +3219,42 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     }
     return [16.05, 108.2];
   }
+  const NGUON_TEN_MAP_V671 = {
+    KGDT: 'Nhà đầu tư ngoài ngân sách (kêu gọi đầu tư)',
+    LLVT: 'Nhà ở cho lực lượng vũ trang nhân dân',
+    NSNN: 'Ngân sách nhà nước (vốn đầu tư công)',
+    QNO: 'Quỹ Nhà ở thành phố',
+    TCCD: 'Nguồn tài chính Công đoàn (Tổng LĐLĐ VN)'
+  };
+  function computeLiveRentNote(p, prevNote){
+    const oldTxt = String(prevNote || '').trim();
+    const ng = String(p.nguon_ma || '').trim().toUpperCase();
+    if(p.rentOnly){
+      if(ng === 'TCCD'){
+        return /công đoàn/i.test(oldTxt) ? oldTxt : 'Dự án sử dụng nguồn tài chính Công đoàn — CHỈ CHO THUÊ cho công nhân, người lao động thuộc đối tượng hưởng chính sách NOXH (khoản 4 Điều 80 Luật Nhà ở).';
+      }
+      if(ng === 'NSNN'){
+        return /ngân sách/i.test(oldTxt) ? oldTxt : 'Dự án đầu tư bằng vốn ngân sách nhà nước (đầu tư công) — CHỈ CHO THUÊ (không bán). Ngoài đối tượng theo Điều 76 Luật Nhà ở, việc xét duyệt thuê còn áp dụng điều kiện và thứ tự ưu tiên theo Quyết định của UBND TP Đà Nẵng.';
+      }
+      if(ng === 'QNO'){
+        return /quỹ nhà ở/i.test(oldTxt) ? oldTxt : 'Dự án thuộc Quỹ Nhà ở thành phố — quỹ nhà chuyên dùng cho thuê/tạo lập quỹ nhà công theo cơ chế quản lý của thành phố (không mở bán thương mại thông thường).';
+      }
+      if(oldTxt && !/quỹ căn để bán|lực lượng vũ trang/i.test(oldTxt)) return oldTxt;
+      return 'Dự án chỉ có quỹ căn hộ CHO THUÊ (0 căn bán). Theo khoản 2 Điều 78 Luật Nhà ở, người thuê NOXH không phải chứng minh điều kiện nhà ở và thu nhập, nhưng phải thuộc nhóm đối tượng quy định.';
+    }
+    if(ng === 'LLVT'){
+      const baseLlvt = /lực lượng vũ trang/i.test(oldTxt)
+        ? oldTxt
+        : 'Dự án nhà ở cho Lực lượng vũ trang nhân dân (khoản 7 Điều 76 Luật Nhà ở); mẫu xác nhận và xét duyệt theo hướng dẫn của Bộ Quốc phòng / Bộ Công an.';
+      return (p.ban > 0 && p.thue > 0)
+        ? (baseLlvt + ` (Quỹ căn: ${p.ban.toLocaleString('vi-VN')} bán · ${p.thue.toLocaleString('vi-VN')} thuê).`)
+        : baseLlvt;
+    }
+    if(p.ban > 0 && p.thue > 0){
+      return `Dự án có cả quỹ căn để bán (${p.ban.toLocaleString('vi-VN')} căn) và quỹ căn cho thuê (${p.thue.toLocaleString('vi-VN')} căn).`;
+    }
+    return '';
+  }
   function syncFromLiveCsv(){
     const url = window.NOXH_CONFIG && window.NOXH_CONFIG.sheetCsvUrl;
     if(!url) return;
@@ -3227,6 +3263,10 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
       .then(csv=>{
         const rows = parseCsvRFC(csv).filter(r=>r.some(c=>String(c||'').trim()!==''));
         if(rows.length < 2) return;
+        const nowSync = new Date();
+        const syncDateStr = String(nowSync.getDate()).padStart(2,'0') + '/' + String(nowSync.getMonth()+1).padStart(2,'0') + '/' + nowSync.getFullYear();
+        const liveIds = new Set();
+        const keepStaticRowKeys = new Set(['vị trí / địa điểm', 'vị trí / ô quy hoạch', 'địa điểm', 'phân loại', 'phân loại quỹ đất']);
         let updated = 0;
         for(let i = 1; i < rows.length; i++){
           const r = rows[i];
@@ -3234,6 +3274,7 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
           if(!id) continue;
           const pub = String(r[2] || '').trim().toLowerCase();
           if(pub && pub !== 'có' && pub !== 'co' && pub !== 'yes' && pub !== '1') continue;
+          liveIds.add(id);
           const rawGrp = String(r[1] || '').toUpperCase();
           const grp = rawGrp.indexOf('S3') >= 0
             ? ((rawGrp.indexOf('QH') >= 0 || rawGrp.indexOf('CHƯA ĐẦU TƯ') >= 0) ? 's3_qh' : 's3')
@@ -3243,6 +3284,7 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
           const phuong = String(r[5] || '').trim();
           const diaban = String(r[6] || '').trim();
           const nguon_ma = String(r[7] || '').trim();
+          const nguon_ten = NGUON_TEN_MAP_V671[nguon_ma.toUpperCase()] || nguon_ma;
           const rentOnly = String(r[8] || '').toUpperCase().indexOf('THUÊ') >= 0;
           const can = Number(String(r[9]||'').replace(/[^\d.-]/g,'')) || 0;
           const ban = Number(String(r[10]||'').replace(/[^\d.-]/g,'')) || 0;
@@ -3293,52 +3335,72 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
           }
 
           let p = PRJ_ALL.find(x=>x.id.toUpperCase() === id);
+          let prevNote = '';
           if(!p){
-            p = {id:id, group:grp, name:name||id, cdt:cdt||'Đang cập nhật', phuong:phuong, diaban:diaban||'Đà Nẵng cũ', tinhtrang:tinhtrang, phanloai:'', nguon_ma:nguon_ma, nguon_ten:nguon_ma, dientich:0, can:can, ban:ban, thue:thue, rentOnly:rentOnly, rentNote:rentOnly?'Dự án chỉ cho thuê, không bán':'', lat:isNaN(lat)?(getWardCentroid(phuong)[0]):lat, lng:isNaN(lng)?(getWardCentroid(phuong)[1]):lng, hasExactGeo:!isNaN(lat)&&!isNaN(lng), polygon:poly||[], img3d:i3d, imgReal:ireal, rows:[['Mã định danh',id],['Tên dự án / Vị trí',name||id],['Chủ đầu tư',cdt],['Phường, xã',phuong],['Tình trạng',tinhtrang]], capnhat:'Đồng bộ Google Sheets', nguon:'Google Sheets công khai', featured:false};
+            p = {id:id, group:grp, name:name||id, cdt:cdt||'Đang cập nhật', phuong:phuong, diaban:diaban||'Đà Nẵng cũ', tinhtrang:tinhtrang, phanloai:'', nguon_ma:nguon_ma, nguon_ten:nguon_ten, dientich:0, can:can||(ban+thue), ban:ban, thue:thue, rentOnly:rentOnly, rentNote:'', lat:isNaN(lat)?(getWardCentroid(phuong)[0]):lat, lng:isNaN(lng)?(getWardCentroid(phuong)[1]):lng, hasExactGeo:!isNaN(lat)&&!isNaN(lng), polygon:poly||[], img3d:i3d, imgReal:ireal, rows:[], capnhat:syncDateStr, nguon:'CSDL NOXH (đồng bộ 1 chiều từ Google Sheets)', featured:false};
             PRJ_ALL.push(p);
           } else {
+            prevNote = p.rentNote || '';
             p.group = grp;
             if(name && !isBlankVal(name)) p.name = name;
-            if(cdt && !isBlankVal(cdt)) p.cdt = cdt;
+            p.cdt = (cdt && !isBlankVal(cdt)) ? cdt : 'Đang cập nhật';
             if(phuong && !isBlankVal(phuong)) p.phuong = phuong;
             if(diaban && !isBlankVal(diaban)) p.diaban = diaban;
-            if(nguon_ma && !isBlankVal(nguon_ma)) p.nguon_ma = nguon_ma;
+            if(nguon_ma && !isBlankVal(nguon_ma)){
+              p.nguon_ma = nguon_ma;
+              p.nguon_ten = nguon_ten;
+            }
             p.rentOnly = rentOnly;
-            if(can || ban || thue){ p.can = can || (ban+thue); p.ban = ban; p.thue = thue; }
+            p.can = can || (ban + thue);
+            p.ban = ban;
+            p.thue = thue;
             if(tinhtrang) p.tinhtrang = tinhtrang;
             if(!isNaN(lat) && !isNaN(lng)){ p.lat = lat; p.lng = lng; p.hasExactGeo = true; } else if(!p.hasExactGeo && p.phuong){ const wc = getWardCentroid(p.phuong); p.lat = wc[0]; p.lng = wc[1]; }
             if(poly) p.polygon = poly;
-            if(i3d.length) p.img3d = i3d;
-            if(ireal.length) p.imgReal = ireal;
+            p.img3d = i3d;
+            p.imgReal = ireal;
+            p.capnhat = syncDateStr;
             p.nguon = 'CSDL NOXH (đồng bộ 1 chiều từ Google Sheets)';
+            // Dọn sạch các dòng số liệu cũ trong p.rows (giữ lại dòng địa điểm/phân loại tĩnh làm dự phòng)
+            p.rows = (p.rows || []).filter(rw => rw && keepStaticRowKeys.has(String(rw[0] || '').trim().toLowerCase()));
           }
+          p.rentNote = computeLiveRentNote(p, prevNote);
           const lblSum = (grp === 's2') ? 'Tóm tắt QĐ CTĐT' : 'Thông tin quy hoạch & chỉ tiêu';
           const lblPdf = (grp === 's2') ? 'Văn bản QĐ CTĐT' : 'Hồ sơ / Bản vẽ Quy hoạch (.pdf)';
           if(tomtat){
-            const exIdx = p.rows.findIndex(rw=>rw[0]===lblSum);
-            if(exIdx >= 0) p.rows[exIdx][1] = tomtat;
-            else p.rows.push([lblSum, tomtat]);
+            p.rows.push([lblSum, tomtat]);
           }
           p.v6 = v6Obj;
           p.salesRounds = salesRounds;
           if(v6Obj.dientich){
             const dtNum = parseFloat(String(v6Obj.dientich).replace(/\./g,'').replace(',','.'));
             if(!isNaN(dtNum) && dtNum > 0) p.dientich = dtNum;
+          } else if(r.length > 21){
+            p.dientich = 0;
           }
+          p.docLinksRaw = pdf;
           if(pdf){
-            p.docLinksRaw = pdf;
             const firstUrl = (pdf.match(/https?:\/\/\S+/i) || [''])[0];
             if(firstUrl){
-              if(grp === 's2') p.ctdtPdf = firstUrl;
-              else p.planPdf = firstUrl;
-              const exPdfIdx = p.rows.findIndex(rw=>rw[0]===lblPdf);
-              if(exPdfIdx >= 0) p.rows[exPdfIdx][1] = firstUrl;
-              else p.rows.push([lblPdf, firstUrl]);
+              if(grp === 's2'){ p.ctdtPdf = firstUrl; p.planPdf = ''; }
+              else { p.planPdf = firstUrl; p.ctdtPdf = ''; }
+              p.rows.push([lblPdf, firstUrl]);
+            } else {
+              p.ctdtPdf = ''; p.planPdf = '';
             }
+          } else {
+            p.ctdtPdf = ''; p.planPdf = '';
           }
           updated++;
         }
-        if(updated > 0){
+        if(updated > 0 && liveIds.size > 0){
+          // Loại bỏ các dự án trong gói nền đã tắt công khai hoặc ngừng theo dõi trên Sheet công khai
+          for(let k = PRJ_ALL.length - 1; k >= 0; k--){
+            if(!liveIds.has(String(PRJ_ALL[k].id || '').trim().toUpperCase())){
+              PRJ_ALL.splice(k, 1);
+            }
+          }
+          if($('bdg_prj')) $('bdg_prj').textContent = PRJ_ALL.length;
           renderOverview();
           populateFilters();
           renderPList();
