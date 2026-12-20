@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.7.1)</title>
+<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.7.2)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
@@ -300,9 +300,14 @@ body:not(.is-staff) .staff-only-col{display:none!important}
 
 .qa-msg.a::before{content:"📚 [Tra cứu tự động theo bộ văn bản]";display:inline-block;font-size:10.5px;font-weight:700;color:#3730a3;background:#eef2ff;border:1px solid #c7d2fe;padding:1px 7px;border-radius:999px;margin-bottom:6px}
 
-/* Nhãn chủ quyền biển đảo Việt Nam (Hoàng Sa, Trường Sa) luôn hiển thị rõ nét trên bản đồ - v6.4 */
+/* Lớp phủ chủ quyền biển đảo Việt Nam (Hoàng Sa, Trường Sa) & che nhãn ngoại lai trên nền OSM - v6.7.2 */
 .vn-sov-wrap{background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
-.vn-sov-lbl{display:inline-block;transform:translate(-50%,-50%);background:rgba(15,34,56,.88);color:#fef08a;border:1px solid rgba(250,204,21,.75);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:.25px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;user-select:none}
+.vn-sov-lbl{display:inline-block;transform:translate(-50%,-50%);background:rgba(15,34,56,.90);color:#fef08a;border:1px solid rgba(250,204,21,.82);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;white-space:nowrap;letter-spacing:.2px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;user-select:none}
+.vn-sea-lbl{display:inline-block;transform:translate(-50%,-50%);color:#1e4d6b;font-size:13px;font-weight:800;font-style:italic;letter-spacing:4px;white-space:nowrap;opacity:.78;text-shadow:0 0 6px rgba(255,255,255,.85);pointer-events:none;user-select:none}
+.vn-sea-lbl.sat{color:#e0f2fe;opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.vn-isl-lbl{display:inline-flex;align-items:center;gap:4px;transform:translate(6px,-50%);color:#7f1d1d;font-size:10.5px;font-weight:700;white-space:nowrap;text-shadow:-1px -1px 0 rgba(255,255,255,.95),1px -1px 0 rgba(255,255,255,.95),-1px 1px 0 rgba(255,255,255,.95),1px 1px 0 rgba(255,255,255,.95);pointer-events:none;user-select:none}
+.vn-isl-lbl.sat{color:#fef08a;text-shadow:0 1px 4px rgba(0,0,0,.95)}
+.vn-isl-dot{width:6px;height:6px;border-radius:50%;background:#dc2626;border:1.5px solid #fef08a;display:inline-block;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 
 /* Ẩn ô Ngày kiểm tra & Tab Tiến độ/Chỉ tiêu đối với mọi người dùng không phải Admin (v6.4) */
 body:not(.is-admin) .admin-only-date, body:not(.is-admin) #progtab, body:not(.is-admin) #slidetab{display:none!important}
@@ -766,7 +771,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
 <nav class="sb" id="sb" aria-label="Điều hướng chính">
   <div class="sb-brand">
     <div class="sb-logo">ĐN</div>
-    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.7.1 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
+    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.7.2 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
   </div>
   <div class="sb-nav" role="tablist" style="margin-top:8px">
     <button class="tab" role="tab" aria-selected="true" data-p="p0" data-t="Tổng quan & Phân bố cung – cầu NOXH"><span class="ic">📊</span>Tổng quan & Phân bố</button>
@@ -790,7 +795,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
   </div>
   <div class="sb-foot">
     Bản thử nghiệm nội bộ · Tra cứu tự động theo bộ văn bản (chỉ mang tính tham khảo).<br>
-    CSDL NOXH v3 (Web App v6.7.1): 20/12/2026 · Pháp lý: 13/11/2026.
+    CSDL NOXH v3 (Web App v6.7.2): 20/12/2026 · Pháp lý: 13/11/2026.
   </div>
 </nav>
 
@@ -2216,20 +2221,133 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
 
   function initOvMap(){
     if(OVMAP || typeof L === 'undefined' || !$('ovmap')) return;
-    OVMAP = L.map('ovmap', { minZoom: 6, maxBounds: [[7.0, 102.0], [23.8, 118.5]], maxBoundsViscosity: 0.85 }).setView([15.92, 108.28], 10); window.OVMAP = OVMAP;
+    OVMAP = L.map('ovmap', { minZoom: 6, maxBounds: [[6.2, 102.0], [23.8, 118.8]], maxBoundsViscosity: 0.85 }).setView([15.92, 108.28], 10); window.OVMAP = OVMAP;
     if(!window.addVnSovereigntyLabels){
-      window.addVnSovereigntyLabels = function(m){
+      window.addVnSovereigntyLabels = function(m, isSatInit){
         if(!m || typeof L === 'undefined') return;
-        [
-          { lat: 16.575, lng: 111.95, text: '★ Quần đảo Hoàng Sa (TP. Đà Nẵng, Việt Nam)' },
-          { lat: 10.72,  lng: 114.80, text: '★ Quần đảo Trường Sa (Việt Nam)' }
-        ].forEach(function(pt){
-          var ic = L.divIcon({ className: 'vn-sov-wrap', html: '<span class="vn-sov-lbl">' + pt.text + '</span>', iconSize: [0, 0] });
-          L.marker([pt.lat, pt.lng], { icon: ic, interactive: false, keyboard: false, zIndexOffset: 900 }).addTo(m);
+        if(m._vnSovCtrl){
+          if(typeof isSatInit === 'boolean') m._vnSovCtrl.setSat(isSatInit);
+          return m._vnSovCtrl;
+        }
+        if(!m.getPane('vnSovMaskPane')){
+          var mp = m.createPane('vnSovMaskPane');
+          mp.style.zIndex = 250;
+          mp.style.pointerEvents = 'none';
+        }
+        if(!m.getPane('vnSovBoundPane')){
+          var bp = m.createPane('vnSovBoundPane');
+          bp.style.zIndex = 390;
+          bp.style.pointerEvents = 'none';
+        }
+        /* Lớp che mặt biển đồng màu chuẩn OSM (#aad3df) — ẩn triệt để chữ nước ngoài vùng Biển Đông, tách xa bờ biển & đảo ven bờ VN */
+        var seaMaskCoords = [
+          [17.55, 110.25], [17.55, 118.60], [12.20, 118.60],
+          [10.80, 118.00], [8.50, 116.60],  [6.50, 114.80],
+          [6.50, 110.40],  [12.00, 110.40], [15.20, 110.10]
+        ];
+        var maskPoly = L.polygon(seaMaskCoords, {
+          pane: 'vnSovMaskPane', stroke: false,
+          fillColor: '#aad3df', fillOpacity: isSatInit ? 0 : 1,
+          interactive: false
+        }).addTo(m);
+
+        /* Khung ranh giới nổi bật 2 quần đảo Hoàng Sa & Trường Sa (theo NQ 1659 & 1667/NQ-UBTVQH15 năm 2025) */
+        var hsCoords = [[17.25, 111.00], [17.25, 112.95], [15.55, 112.95], [15.55, 111.00]];
+        var tsCoords = [[11.85, 113.60], [11.85, 116.20], [9.60, 116.20], [7.30, 114.60], [7.30, 111.35], [9.30, 111.35]];
+        var boundStyle = function(sat){
+          return sat
+            ? { color: '#facc15', weight: 1.8, dashArray: '6,5', fillColor: '#facc15', fillOpacity: 0.08 }
+            : { color: '#b91c1c', weight: 1.8, dashArray: '6,5', fillColor: '#ef4444', fillOpacity: 0.07 };
+        };
+        var hsPoly = L.polygon(hsCoords, Object.assign({ pane: 'vnSovBoundPane', interactive: false }, boundStyle(!!isSatInit))).addTo(m);
+        var tsPoly = L.polygon(tsCoords, Object.assign({ pane: 'vnSovBoundPane', interactive: false }, boundStyle(!!isSatInit))).addTo(m);
+
+        /* Nhãn BIỂN ĐÔNG (hiển thị gọn ở zoom <= 9) */
+        var seaMk = L.marker([13.85, 112.35], {
+          icon: L.divIcon({ className: 'vn-sov-wrap', html: '<span class="vn-sea-lbl' + (isSatInit ? ' sat' : '') + '">BIỂN ĐÔNG</span>', iconSize: [0, 0] }),
+          interactive: false, keyboard: false, zIndexOffset: 860
         });
+
+        /* Nhãn chính thức 2 quần đảo (tự dịch lên viền trên khung khi zoom >= 8 để không che tên các đảo) */
+        var archDefs = [
+          { low: [16.45, 111.98], high: [17.36, 111.98], text: '★ Quần đảo Hoàng Sa (Đặc khu Hoàng Sa, TP. Đà Nẵng)' },
+          { low: [10.00, 113.80], high: [12.00, 114.65], text: '★ Quần đảo Trường Sa (Đặc khu Trường Sa, tỉnh Khánh Hòa)' }
+        ];
+        var archMarkers = archDefs.map(function(pt){
+          var ic = L.divIcon({ className: 'vn-sov-wrap', html: '<span class="vn-sov-lbl">' + pt.text + '</span>', iconSize: [0, 0] });
+          var mk = L.marker(pt.low, { icon: ic, interactive: false, keyboard: false, zIndexOffset: 900 }).addTo(m);
+          return { mk: mk, low: pt.low, high: pt.high };
+        });
+
+        /* Danh sách 13 đảo tiêu biểu theo địa danh chính thống Việt Nam (tự hiện khi zoom >= 8) */
+        var islDefs = [
+          { n: 'Đảo Hoàng Sa',    lat: 16.5347, lng: 111.6083 },
+          { n: 'Đảo Phú Lâm',     lat: 16.8342, lng: 112.3375 },
+          { n: 'Đảo Linh Côn',    lat: 16.6667, lng: 112.7333 },
+          { n: 'Đảo Cây',         lat: 16.9797, lng: 112.2711 },
+          { n: 'Đảo Duy Mộng',    lat: 16.4639, lng: 111.7417 },
+          { n: 'Đảo Bạch Quy',    lat: 16.0564, lng: 111.7619 },
+          { n: 'Đảo Tri Tôn',     lat: 15.7839, lng: 111.1978 },
+          { n: 'Đảo Trường Sa',   lat: 8.6447,  lng: 111.9200 },
+          { n: 'Đảo Song Tử Tây', lat: 11.4294, lng: 114.3317 },
+          { n: 'Đảo Sơn Ca',      lat: 10.3833, lng: 114.4667 },
+          { n: 'Đảo Nam Yết',     lat: 10.1817, lng: 114.3600 },
+          { n: 'Đảo Sinh Tồn',    lat: 9.8853,  lng: 114.3297 },
+          { n: 'Đảo An Bang',     lat: 7.8919,  lng: 112.9214 }
+        ];
+        var islGroup = L.layerGroup();
+        var islMarkers = islDefs.map(function(it){
+          var mk = L.marker([it.lat, it.lng], {
+            icon: L.divIcon({
+              className: 'vn-sov-wrap',
+              html: '<span class="vn-isl-lbl' + (isSatInit ? ' sat' : '') + '"><i class="vn-isl-dot"></i>' + it.n + '</span>',
+              iconSize: [0, 0]
+            }),
+            interactive: false, keyboard: false, zIndexOffset: 880
+          });
+          islGroup.addLayer(mk);
+          return mk;
+        });
+
+        var curSat = !!isSatInit;
+        var syncZoom = function(){
+          var z = m.getZoom();
+          if(z <= 9){ if(!m.hasLayer(seaMk)) seaMk.addTo(m); }
+          else { if(m.hasLayer(seaMk)) m.removeLayer(seaMk); }
+          if(z >= 8){ if(!m.hasLayer(islGroup)) islGroup.addTo(m); }
+          else { if(m.hasLayer(islGroup)) m.removeLayer(islGroup); }
+          archMarkers.forEach(function(a){ a.mk.setLatLng(z >= 8 ? a.high : a.low); });
+        };
+        var setSat = function(sat){
+          curSat = !!sat;
+          maskPoly.setStyle({ fillOpacity: curSat ? 0 : 1 });
+          var bs = boundStyle(curSat);
+          hsPoly.setStyle(bs);
+          tsPoly.setStyle(bs);
+          var c = m.getContainer();
+          if(c){
+            c.querySelectorAll('.vn-sea-lbl, .vn-isl-lbl').forEach(function(el){ el.classList.toggle('sat', curSat); });
+          }
+          // Cập nhật icon HTML dự phòng cho marker chưa gắn vào DOM khi đổi nền lúc zoom khác
+          seaMk.setIcon(L.divIcon({ className: 'vn-sov-wrap', html: '<span class="vn-sea-lbl' + (curSat ? ' sat' : '') + '">BIỂN ĐÔNG</span>', iconSize: [0, 0] }));
+          islDefs.forEach(function(it, idx){
+            islMarkers[idx].setIcon(L.divIcon({
+              className: 'vn-sov-wrap',
+              html: '<span class="vn-isl-lbl' + (curSat ? ' sat' : '') + '"><i class="vn-isl-dot"></i>' + it.n + '</span>',
+              iconSize: [0, 0]
+            }));
+          });
+        };
+        m.on('zoomend', syncZoom);
+        syncZoom();
+        m._vnSovCtrl = { setSat: setSat, syncZoom: syncZoom };
+        return m._vnSovCtrl;
+      };
+      window.setVnSovSatMode = function(m, isSat){
+        if(m && m._vnSovCtrl) m._vnSovCtrl.setSat(!!isSat);
       };
     }
-    window.addVnSovereigntyLabels(OVMAP);
+    window.addVnSovereigntyLabels(OVMAP, false);
     if(!window.showMapFallbackToast){
       let _fbTimer = null, _fbLast = 0;
       window.showMapFallbackToast = function(msg){
@@ -2249,8 +2367,8 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
         _fbTimer = setTimeout(()=>{ el.classList.remove('show'); }, 4800);
       };
     }
-    const ovBase = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap (nền tham khảo) · Quần đảo Hoàng Sa (TP. Đà Nẵng) & Trường Sa thuộc chủ quyền Việt Nam', maxNativeZoom:19, maxZoom:19});
-    const ovSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&gl=VN&x={x}&y={y}&z={z}', {attribution:'© Google Satellite Hybrid (nền tham khảo) · Quần đảo Hoàng Sa (TP. Đà Nẵng) & Trường Sa thuộc chủ quyền Việt Nam', subdomains:['0','1','2','3'], maxNativeZoom:20, maxZoom:20});
+    const ovBase = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap (nền tham khảo) · Quần đảo Hoàng Sa (Đặc khu Hoàng Sa, TP. Đà Nẵng) & Quần đảo Trường Sa (Đặc khu Trường Sa, tỉnh Khánh Hòa)', maxNativeZoom:19, maxZoom:19});
+    const ovSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&gl=VN&x={x}&y={y}&z={z}', {attribution:'© Google Satellite Hybrid (nền tham khảo) · Quần đảo Hoàng Sa (Đặc khu Hoàng Sa, TP. Đà Nẵng) & Quần đảo Trường Sa (Đặc khu Trường Sa, tỉnh Khánh Hòa)', subdomains:['0','1','2','3'], maxNativeZoom:20, maxZoom:20});
     ovBase.addTo(OVMAP);
     let ovIsSat = false, ovSatErrs = 0;
     ovSat.on('tileload', ()=>{ ovSatErrs = 0; });
@@ -2262,12 +2380,14 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
         if(OVMAP.hasLayer(ovSat)) OVMAP.removeLayer(ovSat);
         if(!OVMAP.hasLayer(ovBase)) ovBase.addTo(OVMAP);
         ovIsSat = false;
+        if(window.setVnSovSatMode) window.setVnSovSatMode(OVMAP, false);
         window.showMapFallbackToast('⚠️ Ảnh vệ tinh Google đang bị lỗi/chặn — Bản đồ Tổng quan đã tự động chuyển về nền OpenStreetMap.');
       }
     });
     if($('ovmap_toggle')) $('ovmap_toggle').onclick = ()=>{
       if(ovIsSat){ OVMAP.removeLayer(ovSat); ovBase.addTo(OVMAP); ovIsSat = false; }
       else { ovSatErrs = 0; OVMAP.removeLayer(ovBase); ovSat.addTo(OVMAP); ovIsSat = true; }
+      if(window.setVnSovSatMode) window.setVnSovSatMode(OVMAP, ovIsSat);
     };
     /* --- Lớp phủ QHC Đà Nẵng 2050–2075 (từ KML) --- */
     const QHC = JSON.parse(document.getElementById('qhc_data').textContent);
@@ -2565,10 +2685,10 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
   }
   function initMap(){
     if(LMAP || typeof L === 'undefined') return;
-    LMAP = L.map('leafmap', { minZoom: 6, maxBounds: [[7.0, 102.0], [23.8, 118.5]], maxBoundsViscosity: 0.85 }).setView([15.98, 108.22], 11); window.LMAP = LMAP;
-    if(window.addVnSovereigntyLabels) window.addVnSovereigntyLabels(LMAP);
-    TILE_SAT = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&gl=VN&x={x}&y={y}&z={z}', {attribution:'© Google Satellite Hybrid (nền tham khảo) · Hoàng Sa & Trường Sa thuộc Việt Nam', subdomains:['0','1','2','3'], maxNativeZoom:20, maxZoom:20});
-    TILE_OSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap (nền tham khảo) · Quần đảo Hoàng Sa (TP. Đà Nẵng) & Trường Sa thuộc chủ quyền Việt Nam', maxNativeZoom:19, maxZoom:19});
+    LMAP = L.map('leafmap', { minZoom: 6, maxBounds: [[6.2, 102.0], [23.8, 118.8]], maxBoundsViscosity: 0.85 }).setView([15.98, 108.22], 11); window.LMAP = LMAP;
+    if(window.addVnSovereigntyLabels) window.addVnSovereigntyLabels(LMAP, IS_SAT);
+    TILE_SAT = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&gl=VN&x={x}&y={y}&z={z}', {attribution:'© Google Satellite Hybrid (nền tham khảo) · Quần đảo Hoàng Sa (Đặc khu Hoàng Sa, TP. Đà Nẵng) & Quần đảo Trường Sa (Đặc khu Trường Sa, tỉnh Khánh Hòa)', subdomains:['0','1','2','3'], maxNativeZoom:20, maxZoom:20});
+    TILE_OSM = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap (nền tham khảo) · Quần đảo Hoàng Sa (Đặc khu Hoàng Sa, TP. Đà Nẵng) & Quần đảo Trường Sa (Đặc khu Trường Sa, tỉnh Khánh Hòa)', maxNativeZoom:19, maxZoom:19});
     let lmSatErrs = 0;
     TILE_SAT.on('tileload', ()=>{ lmSatErrs = 0; });
     TILE_SAT.on('tileerror', ()=>{
@@ -2579,6 +2699,7 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
         if(LMAP.hasLayer(TILE_SAT)) LMAP.removeLayer(TILE_SAT);
         if(!LMAP.hasLayer(TILE_OSM)) TILE_OSM.addTo(LMAP);
         IS_SAT = false;
+        if(window.setVnSovSatMode) window.setVnSovSatMode(LMAP, false);
         document.querySelectorAll('#leafmap .ward-lbl').forEach(el=>el.classList.toggle('dark-bg', false));
         if(window.showMapFallbackToast) window.showMapFallbackToast('⚠️ Ảnh vệ tinh Google đang bị lỗi/chặn — Bản đồ Dự án đã tự động chuyển về nền OpenStreetMap.');
       }
@@ -2590,6 +2711,7 @@ if(CFG.sheetCsvUrl){fetch(CFG.sheetCsvUrl).then(r=>r.text()).then(t=>{const L=ro
     if(!LMAP) return;
     if(IS_SAT){ LMAP.removeLayer(TILE_SAT); TILE_OSM.addTo(LMAP); IS_SAT=false; }
     else { LMAP.removeLayer(TILE_OSM); TILE_SAT.addTo(LMAP); IS_SAT=true; }
+    if(window.setVnSovSatMode) window.setVnSovSatMode(LMAP, IS_SAT);
     document.querySelectorAll('#leafmap .ward-lbl').forEach(el=>el.classList.toggle('dark-bg', IS_SAT));
   };
   function updateMapLayers(list){
@@ -7126,10 +7248,11 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
       return;
     }
     const zInit = (p.polygon && p.polygon.length >= 3) ? 16 : (p.hasExactGeo ? 15 : 14);
-    P14.mapInst = L.map(el, { zoomControl: true, attributionControl: false }).setView([p.lat, p.lng], zInit);
+    P14.mapInst = L.map(el, { zoomControl: true, attributionControl: false, minZoom: 6, maxBounds: [[6.2, 102.0], [23.8, 118.8]], maxBoundsViscosity: 0.85 }).setView([p.lat, p.lng], zInit);
     const tileSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&hl=vi&gl=VN&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 20 });
     const tileOsm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
     (P14.mapIsSat ? tileSat : tileOsm).addTo(P14.mapInst);
+    if(window.addVnSovereigntyLabels) window.addVnSovereigntyLabels(P14.mapInst, !!P14.mapIsSat);
 
     if(p.polygon && p.polygon.length >= 3){
       const poly = L.polygon(p.polygon, { color: '#dc2626', weight: 3.5, fillColor: '#ef4444', fillOpacity: 0.24 }).addTo(P14.mapInst);
