@@ -290,7 +290,7 @@ body:not(.is-staff) #admbox,
 body:not(.is-staff) .staff-only-item { display:none!important; }
 .smod{display:none;position:fixed;inset:0;background:rgba(15,23,42,.68);z-index:260;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
 .smod.open{display:flex}
-.smod-card{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.smod-card{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;max-height:88vh;overflow-y:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .smod-card h3{margin:0 0 6px;font-size:16px;color:var(--pri)}
 .nd30-banner{background:linear-gradient(135deg,#ecfeff,#f0f9ff);border:1.5px solid #7dd3fc;border-left:5px solid #0284c7;border-radius:11px;padding:11px 14px;margin-bottom:12px;color:#0c4a6e;font-size:13px;line-height:1.5}
 :root[data-theme="dark"] .nd30-banner{background:#0f2536;color:#bae6fd;border-color:#0369a1}
@@ -9433,7 +9433,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
       }
       return outHtml;
     }catch(e){
-      return '<pre style="white-space:pre-wrap;font-family:'Times New Roman',serif;font-size:13pt">' + escHtml(xmlToPlain(bodyXml)) + '</pre>';
+      return `<pre style="white-space:pre-wrap;font-family:'Times New Roman',serif;font-size:13pt">${escHtml(xmlToPlain(bodyXml))}</pre>`;
     }
   }
   function openNd30PrintPreview(obj){
@@ -9578,7 +9578,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     if($('nd_quickbar')) $('nd_quickbar').querySelectorAll('.nd30-qchip').forEach(x => x.classList.remove('on'));
     window.__NOXH_RAM_PROFILE__ = null;
     syncNd30Visibility('nd_obj');
-    if(typeof updateNd30LiveHints === 'function') updateNd30LiveHints();
+    if(typeof window.updateNd30LiveHints === 'function') window.updateNd30LiveHints();
     if($('nd30_export_msg')) $('nd30_export_msg').textContent = '🧹 Đã xóa trắng toàn bộ thông tin cá nhân khỏi bộ nhớ tạm (RAM).';
   }
 
@@ -9653,6 +9653,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     if(openBtn && mod) openBtn.onclick = ()=> mod.classList.add('open');
     if($('nd30_consent_close') && mod) $('nd30_consent_close').onclick = ()=> mod.classList.remove('open');
     if($('nd30_consent_cancel') && mod) $('nd30_consent_cancel').onclick = ()=> mod.classList.remove('open');
+    if(mod) mod.onclick = (ev)=>{ if(ev.target === mod) mod.classList.remove('open'); };
     if(chk && accBtn) chk.onchange = ()=>{ accBtn.disabled = !chk.checked; };
     if(accBtn) accBtn.onclick = unlockWorkspace;
 
@@ -9713,7 +9714,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
       if(d.length === 12){ h.className = 'nd30-live-hint ok'; h.textContent = '✓ Đủ 12/12 chữ số ' + label; }
       else { h.className = 'nd30-live-hint warn'; h.textContent = 'Đã nhập ' + d.length + '/12 chữ số ' + label; }
     };
-    window.updateNd30LiveHints = function updateNd30LiveHints(){
+    function updateNd30LiveHints(){
       const d = readFormState();
       const inc1 = parseMoney(d.inc);
       const inc2 = parseMoney(d.spInc);
@@ -9756,8 +9757,8 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
       }
       fmtCccdHint('nd_cccd', 'nd_cccd_hint', 'CCCD');
       fmtCccdHint('nd_sp_cccd', 'nd_sp_cccd_hint', 'CCCD Vợ/Chồng');
-    };
-    const updateNd30LiveHints = window.updateNd30LiveHints;
+    }
+    window.updateNd30LiveHints = updateNd30LiveHints;
 
     ['nd_inc','nd_sp_inc'].forEach(id=>{
       const el = $(id); if(!el) return;
