@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.8.6)</title>
+<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.8.8)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
@@ -44,7 +44,8 @@ h2{font-size:15.5px;margin:18px 0 8px;color:var(--pri)}
 h3{font-size:14.5px;margin:0 0 6px;color:var(--pri)}
 .warn{background:var(--wab);color:var(--wa);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
 .rent-alert{background:var(--wab);color:var(--wa);border:1px solid #e6c677;border-left:4px solid #c98200;border-radius:10px;padding:10px 13px;font-size:13px;margin:10px 0}
-.pane[hidden]{display:none}
+[hidden]{display:none!important}
+.pane[hidden]{display:none!important}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px}
 textarea,input[type=text],input[type=email],input[type=tel],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--tx)}
 textarea{min-height:72px;resize:vertical}
@@ -837,7 +838,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
 <nav class="sb" id="sb" aria-label="Điều hướng chính">
   <div class="sb-brand">
     <div class="sb-logo">ĐN</div>
-    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.8.6 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
+    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.8.8 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
   </div>
   <div class="sb-nav" role="tablist" style="margin-top:8px">
     <button class="tab" role="tab" aria-selected="true" data-p="p0" data-t="Tổng quan & Phân bố cung – cầu NOXH"><span class="ic">📊</span>Tổng quan & Phân bố</button>
@@ -861,7 +862,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
   </div>
   <div class="sb-foot">
     Bản thử nghiệm nội bộ · Tra cứu tự động theo bộ văn bản (chỉ mang tính tham khảo).<br>
-    CSDL NOXH v3 (Web App v6.8.6): 21/12/2026 · Chuẩn NĐ 30 &amp; AI Pháp lý.
+    CSDL NOXH v3 (Web App v6.8.8): 21/12/2026 · Chuẩn NĐ 30 &amp; AI Pháp lý.
   </div>
 </nav>
 
@@ -1278,19 +1279,19 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
             <h3>2️⃣ Thông tin Người đứng đơn <span class="note" style="font-weight:400">(Nhập 1 lần — tự động đẩy vào mọi biểu mẫu; ô bỏ trống sẽ tự để dòng chấm viết tay)</span></h3>
             <div class="nd30-grid">
               <div><label>Họ và tên người đứng đơn</label><input type="text" id="nd_name" placeholder="VD: Nguyễn Văn A"></div>
-              <div><label>Ngày, tháng, năm sinh</label><input type="text" id="nd_dob" placeholder="dd/mm/yyyy"></div>
-              <div><label>Giới tính</label><select id="nd_sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div>
+              <div id="nd_dob_wrap"><label>Ngày, tháng, năm sinh</label><input type="text" id="nd_dob" placeholder="dd/mm/yyyy"></div>
+              <div id="nd_sex_wrap"><label>Giới tính</label><select id="nd_sex"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div>
               <div><label>Số CCCD / Số định danh cá nhân</label><input type="text" id="nd_cccd" placeholder="12 chữ số"></div>
               <div><label>Ngày cấp CCCD</label><input type="text" id="nd_cccd_date" placeholder="dd/mm/yyyy"></div>
               <div><label>Nơi cấp CCCD</label><input type="text" id="nd_cccd_place" value="Cục Cảnh sát QLHC về TTXH"></div>
               <div><label>Số điện thoại liên hệ</label><input type="tel" id="nd_phone" placeholder="09xxxxxxxx"></div>
-              <div><label>Nghề nghiệp / Chức vụ</label><input type="text" id="nd_job" placeholder="VD: Nhân viên văn phòng / Công nhân / Công chức"></div>
-              <div><label>Tên cơ quan, đơn vị, doanh nghiệp nơi làm việc</label><input type="text" id="nd_org" placeholder="VD: Công ty TNHH ... (để trống nếu lao động tự do)"></div>
+              <div id="nd_job_wrap"><label>Nghề nghiệp / Chức vụ</label><input type="text" id="nd_job" placeholder="VD: Nhân viên văn phòng / Công nhân / Công chức"></div>
+              <div id="nd_org_wrap"><label>Tên cơ quan, đơn vị, doanh nghiệp nơi làm việc</label><input type="text" id="nd_org" placeholder="VD: Công ty TNHH ... (để trống nếu lao động tự do)"></div>
               <div><label>Đăng ký thường trú / tạm trú tại</label><input type="text" id="nd_hk" placeholder="Số nhà, tổ, phường/xã, TP. Đà Nẵng"></div>
               <div><label>Nơi ở hiện tại</label><input type="text" id="nd_addr" placeholder="Ghi rõ nơi đang thường xuyên sinh sống"></div>
-              <div><label>Tỉnh / Thành phố nơi có dự án</label><input type="text" id="nd_city" value="Thành phố Đà Nẵng"></div>
-              <div><label>UBND / Công an phường, xã xác nhận (nếu áp dụng)</label><input type="text" id="nd_ward_auth" placeholder="VD: phường Hòa Xuân, thành phố Đà Nẵng"></div>
-              <div><label>Chi nhánh VPĐKĐĐ xác nhận Mẫu 02 (nếu chưa có nhà)</label><input type="text" id="nd_vpdk" value="Văn phòng Đăng ký đất đai thành phố Đà Nẵng"></div>
+              <div id="nd_city_wrap"><label>Tỉnh / Thành phố nơi có dự án</label><input type="text" id="nd_city" value="Thành phố Đà Nẵng"></div>
+              <div id="nd_ward_auth_wrap"><label>UBND / Công an phường, xã xác nhận (nếu áp dụng)</label><input type="text" id="nd_ward_auth" placeholder="VD: phường Hòa Xuân, thành phố Đà Nẵng"></div>
+              <div id="nd_vpdk_wrap"><label>Chi nhánh VPĐKĐĐ xác nhận Mẫu 02 / Mẫu 14</label><input type="text" id="nd_vpdk" value="Văn phòng Đăng ký đất đai thành phố Đà Nẵng"></div>
               <div><label>Địa danh &amp; Ngày ký đơn</label><input type="text" id="nd_sign_date" placeholder="VD: Đà Nẵng, ngày 21 tháng 12 năm 2026"></div>
             </div>
           </div>
@@ -1324,12 +1325,12 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
               <b id="nd_spouse_title" style="font-size:13px;color:var(--pri);display:block;margin-bottom:8px">👫 Thông tin Vợ / Chồng (tự đổ sang Mẫu 02/03 &amp; sinh riêng Giấy xác nhận thu nhập nếu áp dụng)</b>
               <div class="nd30-grid">
                 <div><label>Họ và tên Vợ / Chồng</label><input type="text" id="nd_sp_name" placeholder="VD: Trần Thị B"></div>
-                <div><label>Ngày sinh Vợ / Chồng</label><input type="text" id="nd_sp_dob" placeholder="dd/mm/yyyy"></div>
-                <div><label>Giới tính Vợ / Chồng</label><select id="nd_sp_sex"><option value="Nữ">Nữ</option><option value="Nam">Nam</option></select></div>
+                <div id="nd_sp_dob_wrap"><label>Ngày sinh Vợ / Chồng</label><input type="text" id="nd_sp_dob" placeholder="dd/mm/yyyy"></div>
+                <div id="nd_sp_sex_wrap"><label>Giới tính Vợ / Chồng</label><select id="nd_sp_sex"><option value="Nữ">Nữ</option><option value="Nam">Nam</option></select></div>
                 <div><label>Số CCCD Vợ / Chồng</label><input type="text" id="nd_sp_cccd" placeholder="12 chữ số"></div>
                 <div><label>Ngày cấp CCCD Vợ / Chồng</label><input type="text" id="nd_sp_cccd_date" placeholder="dd/mm/yyyy"></div>
                 <div><label>Nơi cấp CCCD Vợ / Chồng</label><input type="text" id="nd_sp_cccd_place" value="Cục Cảnh sát QLHC về TTXH"></div>
-                <div><label>Số Giấy chứng nhận kết hôn</label><input type="text" id="nd_dkkh" placeholder="VD: 123/2022 cấp ngày ..."></div>
+                <div id="nd_dkkh_wrap"><label>Số Giấy chứng nhận kết hôn</label><input type="text" id="nd_dkkh" placeholder="VD: 123/2022 cấp ngày ..."></div>
                 <div id="nd_sp_job_wrap"><label>Nghề nghiệp Vợ / Chồng</label><input type="text" id="nd_sp_job" placeholder="VD: Kế toán / Lao động tự do"></div>
                 <div id="nd_sp_org_wrap"><label>Cơ quan / Doanh nghiệp Vợ / Chồng</label><input type="text" id="nd_sp_org" placeholder="Tên cơ quan/đơn vị"></div>
                 <div id="nd_sp_inc_wrap"><label>Thu nhập bình quân thực nhận của Vợ / Chồng (nhập đủ số VNĐ, VD: 12000000)</label><input type="text" id="nd_sp_inc" placeholder="VD: 12000000"></div>
@@ -8345,18 +8346,25 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     const bordersXml = `<w:tblBorders><w:top w:val="${bVal}" w:sz="${bSz}" w:space="0" w:color="333333"/><w:left w:val="${bVal}" w:sz="${bSz}" w:space="0" w:color="333333"/><w:bottom w:val="${bVal}" w:sz="${bSz}" w:space="0" w:color="333333"/><w:right w:val="${bVal}" w:sz="${bSz}" w:space="0" w:color="333333"/><w:insideH w:val="${bVal}" w:sz="${bSz}" w:space="0" w:color="333333"/><w:insideV w:val="${bVal}" w:sz="${bSz}" w:space="0" w:color="333333"/></w:tblBorders>`;
     const colWidths = opts.widths || [];
     const totalW = colWidths.reduce((a,b)=>a+b, 0) || 9354;
+    const layoutXml = colWidths.length ? '<w:tblLayout w:type="fixed"/>' : '';
     const gridXml = colWidths.length ? ('<w:tblGrid>' + colWidths.map(w=>`<w:gridCol w:w="${w}"/>`).join('') + '</w:tblGrid>') : '';
+    const vAlign = opts.vAlign || (border ? 'center' : 'top');
     const trs = rows.map((row, rIdx) => {
+      const isHdr = !!(opts.headerBg && rIdx === 0);
       const tds = row.map((cell, cIdx) => {
         const w = colWidths[cIdx] ? `<w:tcW w:w="${colWidths[cIdx]}" w:type="dxa"/>` : '';
-        const shd = (opts.headerBg && rIdx === 0) ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.headerBg}"/>` : '';
+        const shd = isHdr ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.headerBg}"/>` : '';
         const mar = `<w:tcMar><w:top w:w="70" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar>`;
-        const content = (typeof cell === 'string') ? wTextP(cell, { align: opts.cellAlign || 'left', before:20, after:20, sz: opts.sz || 26 }) : cell;
-        return `<w:tc><w:tcPr>${w}${shd}${mar}<w:vAlign w:val="top"/></w:tcPr>${content}</w:tc>`;
+        const rawStr = (cell == null) ? '' : String(cell);
+        const isRawXml = /^\s*<w:(?:p|tbl)\b/.test(rawStr);
+        const content = isRawXml
+          ? (/<\/w:tbl>\s*$/.test(rawStr) ? (rawStr + '<w:p/>') : rawStr)
+          : wTextP(rawStr, { align: isHdr ? 'center' : (opts.cellAlign || 'left'), bold: isHdr, before:20, after:20, sz: opts.sz || 26 });
+        return `<w:tc><w:tcPr>${w}${shd}${mar}<w:vAlign w:val="${vAlign}"/></w:tcPr>${content}</w:tc>`;
       }).join('');
-      return `<w:tr>${tds}</w:tr>`;
+      return `<w:tr><w:trPr><w:cantSplit/>${isHdr?'<w:tblHeader/>':''}</w:trPr>${tds}</w:tr>`;
     }).join('');
-    return `<w:tbl><w:tblPr><w:tblW w:w="${totalW}" w:type="dxa"/>${bordersXml}</w:tblPr>${gridXml}${trs}</w:tbl>`;
+    return `<w:tbl><w:tblPr><w:tblW w:w="${totalW}" w:type="dxa"/>${layoutXml}${bordersXml}</w:tblPr>${gridXml}${trs}</w:tbl>`;
   }
   async function buildNd30DocxBlob(bodyXml){
     if(typeof JSZip === 'undefined') throw new Error('Chưa tải được thư viện JSZip để xuất tệp .docx.');
@@ -8484,7 +8492,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
       wTextP(getSignLine(d), { align:'center', italic:true, before:20, after:30 }) +
       wTextP(rightTitle, { align:'center', bold:true, before:0, after:20 }) +
       wTextP('(Ký và ghi rõ họ tên)', { align:'center', italic:true, sz:24, before:0, after:620 }) +
-      wTextP(d.signNameOverride || d.name || '', { align:'center', bold:true, before:0, after:20 })
+      wTextP(d.signNameOverride || rightName || d.name || '', { align:'center', bold:true, before:0, after:20 })
     ]], { border:false, widths:[4677, 4677] });
   }
 
@@ -9142,15 +9150,61 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     if($('nd_spouse_title')) $('nd_spouse_title').textContent = needIncome
       ? '👫 Thông tin Vợ / Chồng (tự đổ sang Mẫu 02/03 & sinh riêng Giấy xác nhận thu nhập cho Vợ/Chồng)'
       : '👫 Thông tin Vợ / Chồng (tự đổ sang Mẫu 02/03 xác nhận điều kiện nhà ở)';
-    ['nd_sp_job_wrap','nd_sp_org_wrap','nd_sp_inc_wrap','nd_sp_form_wrap'].forEach(id=>{
-      if($(id)) $(id).hidden = !needIncome;
-    });
-
     if($('nd_house_sec')) $('nd_house_sec').hidden = exemptHouse;
     if($('nd_m02_split_wrap')) $('nd_m02_split_wrap').hidden = !(d.mar === 'kh' && d.houseMode === 'none');
     if($('nd_lt15_wrap')) $('nd_lt15_wrap').hidden = (d.houseMode !== 'lt15');
     if($('nd_far_wrap')) $('nd_far_wrap').hidden = (d.houseMode !== 'far');
+    syncNd30FieldWrappers(d);
     renderNd30ExportTables();
+  }
+
+  function syncNd30FieldWrappers(d){
+    d = d || readFormState();
+    const k = d.obj;
+    const isBuy = d.how !== 'thue';
+    const needIncome = isBuy && [5, 6, 7, 8].includes(k);
+    const exemptHouse = !isBuy || k === 11 || k === 12 || (k === 10 && d.k10Nq66);
+    const isHouseNone = !exemptHouse && d.houseMode === 'none';
+    const isHouseLt15 = !exemptHouse && d.houseMode === 'lt15';
+    const isHouseFar = !exemptHouse && d.houseMode === 'far';
+    const hasCamKet = (k !== 12) && !!ND30_REF_CHECKED.ref_camket;
+    const hasRefM14 = (!exemptHouse && !isHouseFar) && !!ND30_REF_CHECKED.ref_m14;
+
+    const isK5NoHdld = (k === 5 && d.k5Type === 'no_hdld');
+    const isK5Huu = (k === 5 && d.k5Type === 'huu');
+    const isM01aShown = (k === 5 && d.k5Type !== 'no_hdld') || k === 6 || k === 8;
+    const isK7Ca = (k === 7 && d.k7Type === 'ca');
+    const hasSpForm = needIncome && d.mar === 'kh' && d.spForm && d.spForm !== 'none';
+    const hasSpF8 = hasSpForm && d.spForm === 'f8';
+    const hasSpF14 = hasSpForm && d.spForm === 'f14';
+    const hasSpF14Huu = hasSpForm && d.spForm === 'f14_huu';
+    const hasSpF7 = hasSpForm && d.spForm === 'f7';
+
+    // Bước 2: Chỉ hiện trường thực sự dùng cho bộ biểu mẫu đang lắp ráp
+    const needDob = isK5NoHdld || isK7Ca || hasCamKet;
+    const needSex = isK5NoHdld;
+    const needJob = (k !== 12);
+    const needOrg = !(isK5NoHdld || isK5Huu || (isM01aShown && (d.m01aAuth === 'bhxh' || d.m01aAuth === 'ubnd'))) || isHouseFar;
+    const needCity = !exemptHouse || (isM01aShown && d.m01aAuth === 'bhxh') || hasSpF14Huu || hasRefM14;
+    const needWardAuth = isK5NoHdld || hasSpF8 || (isM01aShown && d.m01aAuth === 'ubnd') || k === 10 || isHouseLt15;
+    const needVpdk = isHouseNone || isHouseFar || hasRefM14;
+
+    if($('nd_dob_wrap')) $('nd_dob_wrap').hidden = !needDob;
+    if($('nd_sex_wrap')) $('nd_sex_wrap').hidden = !needSex;
+    if($('nd_job_wrap')) $('nd_job_wrap').hidden = !needJob;
+    if($('nd_org_wrap')) $('nd_org_wrap').hidden = !needOrg;
+    if($('nd_city_wrap')) $('nd_city_wrap').hidden = !needCity;
+    if($('nd_ward_auth_wrap')) $('nd_ward_auth_wrap').hidden = !needWardAuth;
+    if($('nd_vpdk_wrap')) $('nd_vpdk_wrap').hidden = !needVpdk;
+
+    // Bước 3 (Vợ/Chồng): Chỉ hiện trường khớp với mẫu nhà ở & mẫu thu nhập vợ/chồng
+    if($('nd_sp_dob_wrap')) $('nd_sp_dob_wrap').hidden = !hasSpF8;
+    if($('nd_sp_sex_wrap')) $('nd_sp_sex_wrap').hidden = !hasSpF8;
+    if($('nd_dkkh_wrap')) $('nd_dkkh_wrap').hidden = !(isHouseNone || isHouseLt15);
+    if($('nd_sp_job_wrap')) $('nd_sp_job_wrap').hidden = !(hasSpF14 || hasSpF14Huu);
+    if($('nd_sp_org_wrap')) $('nd_sp_org_wrap').hidden = !(hasSpF14 || hasSpF7);
+    if($('nd_sp_inc_wrap')) $('nd_sp_inc_wrap').hidden = !hasSpForm;
+    if($('nd_sp_form_wrap')) $('nd_sp_form_wrap').hidden = !needIncome;
   }
 
   function downloadBlob(filename, blob){
@@ -9202,7 +9256,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     if(tRef){
       tRef.innerHTML = '<tr><th style="width:42px">Chọn</th><th>Biểu mẫu tham khảo (không bắt buộc theo Nghị định/Thông tư)</th><th style="width:210px">Thao tác</th></tr>' +
         refForms.map(f => `<tr><td style="text-align:center"><input type="checkbox" class="nd30-ref-chk" data-rc="${f.code}" ${ND30_REF_CHECKED[f.code]?'checked':''} style="width:auto"></td><td><b>${escHtml(f.title)}</b> <span class="nd30-pill-ref">Tham khảo</span><div class="dn">${escHtml(f.filename)}</div></td><td><div class="row" style="margin-top:0;gap:5px"><button type="button" class="sm" data-pv="${f.code}">👁️ Xem</button><button type="button" class="sm" data-dl="${f.code}">⬇️ Tải .docx</button></div></td></tr>`).join('');
-      tRef.querySelectorAll('.nd30-ref-chk').forEach(chk=>chk.onchange=()=>{ ND30_REF_CHECKED[chk.dataset.rc] = chk.checked; });
+      tRef.querySelectorAll('.nd30-ref-chk').forEach(chk=>chk.onchange=()=>{ ND30_REF_CHECKED[chk.dataset.rc] = chk.checked; syncNd30FieldWrappers(); });
       tRef.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ const obj = genFormXml(b.dataset.pv, readFormState()); if(obj){ $('amod_t').textContent = obj.title; $('amod_b').textContent = obj.previewText; $('amod').classList.add('open'); }});
       tRef.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{
         if(!ND30_CONSENTED){ $('nd30_consent_modal').classList.add('open'); return; }
