@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.8.5)</title>
+<title>Cẩm nang Nhà ở xã hội – TP. Đà Nẵng (bản v6.8.6)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
@@ -837,7 +837,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
 <nav class="sb" id="sb" aria-label="Điều hướng chính">
   <div class="sb-brand">
     <div class="sb-logo">ĐN</div>
-    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.8.5 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
+    <div><b>Cẩm nang NOXH<br>TP. Đà Nẵng</b><small>Bản v6.8.6 · QHC 2050 &amp; Ranh giới 94 xã/phường</small></div>
   </div>
   <div class="sb-nav" role="tablist" style="margin-top:8px">
     <button class="tab" role="tab" aria-selected="true" data-p="p0" data-t="Tổng quan & Phân bố cung – cầu NOXH"><span class="ic">📊</span>Tổng quan & Phân bố</button>
@@ -861,7 +861,7 @@ body.p14-fs #p14 .p14-canvas { border-radius: 0; border: none; box-shadow: none;
   </div>
   <div class="sb-foot">
     Bản thử nghiệm nội bộ · Tra cứu tự động theo bộ văn bản (chỉ mang tính tham khảo).<br>
-    CSDL NOXH v3 (Web App v6.8.5): 21/12/2026 · Chuẩn NĐ 30 &amp; AI Pháp lý.
+    CSDL NOXH v3 (Web App v6.8.6): 21/12/2026 · Chuẩn NĐ 30 &amp; AI Pháp lý.
   </div>
 </nav>
 
@@ -2225,7 +2225,6 @@ function renderObj(){const o=FM.objs.find(x=>x.k==+$('osel').value),thue=$('ohow
 FM.objs.forEach(o=>{const op=document.createElement('option');op.value=o.k;op.textContent='Khoản '+o.k+' – '+o.name;$('osel').appendChild(op)});
 $('osel').onchange=renderObj;$('ohow').onchange=renderObj;renderObj();
 renderAllFormsList();
-window.__NOXH_LEGAL_STORE__ = { DATA: DATA, DOCS: DOCS, EX: EX, FM: FM, FD: FD, REV: REV, renderObj: renderObj, renderAllFormsList: renderAllFormsList, redrawAll: redrawAll, openModal: null };
 /* ---------- hỏi đáp ---------- */
 const out=$('out'),q=$('q'),go=$('go');
 ['Người độc thân thu nhập tối đa bao nhiêu để mua nhà ở xã hội?','Có nhà ở nhưng cách xa nơi làm việc có được mua nhà ở xã hội không?','Điều kiện để thuê nhà ở xã hội là gì?','Giấy xác nhận thu nhập có giá trị trong bao lâu?','Hồ sơ đăng ký mua nhà ở xã hội gồm những gì?'].forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{q.value=t;ask()};$('chips').appendChild(b)});
@@ -2261,6 +2260,7 @@ go.onclick=ask;q.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||
 
 /* ================== V3: kiểm tra sơ bộ, hỏi nhanh, dự án, bản đồ ================== */
 const EX=JSON.parse($('extra').textContent),CFG=window.NOXH_CONFIG||{};
+window.__NOXH_LEGAL_STORE__ = { DATA: DATA, DOCS: DOCS, EX: EX, FM: FM, FD: FD, REV: REV, renderObj: renderObj, renderAllFormsList: renderAllFormsList, redrawAll: redrawAll, openModal: null };
 const gotoTab=p=>document.querySelector('.tab[data-p="'+p+'"]').click();
 const GO={kt:['p8','Mở công cụ kiểm tra sơ bộ'],bm:['p3','Mở biểu mẫu'],qt:['p5','Xem quy trình']};
 /* --- văn bản: lấy điều khoản --- */
@@ -9384,14 +9384,30 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     const lsUrl = (function(){ try{ return localStorage.getItem(LAI_URL_KEY) || ''; }catch(e){ return ''; } })();
     return String(cfgUrl || lsUrl || '').trim();
   }
-  function getStaffToken(){
-    try{ return (JSON.parse(localStorage.getItem('noxh_google_user_v1') || '{}')).idToken || ''; }catch(e){ return ''; }
+  function isStaffTokenExpired(){
+    try{
+      const u = JSON.parse(localStorage.getItem('noxh_google_user_v1') || 'null');
+      return !!(u && u.idToken && u.exp && u.exp * 1000 <= Date.now());
+    }catch(e){ return false; }
   }
+  function getStaffToken(){
+    try{
+      const u = JSON.parse(localStorage.getItem('noxh_google_user_v1') || 'null');
+      if(!u || !u.idToken) return '';
+      if(u.exp && u.exp * 1000 <= Date.now()) return '';
+      return u.idToken;
+    }catch(e){ return ''; }
+  }
+  const STAFF_EXPIRED_MSG = '⚠️ Phiên đăng nhập Google đã quá 60 phút. Vui lòng bấm "Đăng xuất" rồi đăng nhập lại.';
 
   // Nối lưu xác nhận Tab Đối chiếu lên sheet RA_SOAT_NOI_BO khi Cụm B đã kích hoạt
   window.syncAdminReviewToServer = async function(id, rec){
     const url = getLegalAiUrl(), tok = getStaffToken();
-    if(!url || !tok) return;
+    if(!url) return;
+    if(!tok){
+      if(isStaffTokenExpired()) throw new Error('Phiên đăng nhập Google đã quá 60 phút — vui lòng đăng xuất và đăng nhập lại');
+      return;
+    }
     await fetch(url, {
       method: 'POST',
       body: JSON.stringify({ action:'save_review_status', id_token:tok, id:id, status:rec.status, note:rec.note, label:rec.label, ctx:rec.ctx })
@@ -9549,7 +9565,13 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
       return;
     }
     const tok = getStaffToken();
-    if(!tok) return;
+    if(!tok){
+      if(isStaffTokenExpired()){
+        if(badge){ badge.className='st kiem'; badge.textContent='🟡 Phiên đăng nhập đã hết hạn (quá 60 phút)'; }
+        if(box) box.innerHTML = '<div class="warn">' + STAFF_EXPIRED_MSG + '</div>';
+      }
+      return;
+    }
     if(badge){ badge.className='st kiem'; badge.textContent='Đang tải dữ liệu...'; }
     try{
       const r = await fetch(url, {
@@ -9641,7 +9663,11 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     box.querySelectorAll('button[data-act]').forEach(btn=>{
       btn.onclick = async ()=>{
         const url = getLegalAiUrl(), tok = getStaffToken();
-        if(!url || !tok) return;
+        if(!url) return;
+        if(!tok){
+          if(isStaffTokenExpired()) alert(STAFF_EXPIRED_MSG);
+          return;
+        }
         const act = btn.dataset.act, kind = btn.dataset.kind, code = btn.dataset.code;
         if(act === 'del' && !confirm('Xóa vĩnh viễn đề xuất ' + code + '?')) return;
         const card = btn.closest('.lai-card');
@@ -9700,6 +9726,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     };
     if($('lai_init_sheets')) $('lai_init_sheets').onclick = async ()=>{
       const url = getLegalAiUrl(), tok = getStaffToken();
+      if(!tok && isStaffTokenExpired()){ $('lai_cfg_msg').textContent = STAFF_EXPIRED_MSG; return; }
       if(!url || !tok){ $('lai_cfg_msg').textContent = 'Cần lưu URL Module AI và đăng nhập Admin trước.'; return; }
       $('lai_cfg_msg').textContent = '⏳ Đang khởi tạo 3 sheet PHAP_LY_CAP_NHAT, BIEU_MAU_CAP_NHAT, RA_SOAT_NOI_BO...';
       try{
@@ -9710,6 +9737,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
     };
     if($('lai_save_gkey')) $('lai_save_gkey').onclick = async ()=>{
       const url = getLegalAiUrl(), tok = getStaffToken(), k = ($('lai_gkey_in').value || '').trim();
+      if(!tok && isStaffTokenExpired()){ $('lai_cfg_msg').textContent = STAFF_EXPIRED_MSG; return; }
       if(!url || !tok || !k){ $('lai_cfg_msg').textContent = 'Nhập đầy đủ URL Module AI và Gemini API Key.'; return; }
       $('lai_cfg_msg').textContent = '⏳ Đang lưu bảo mật API Key lên Apps Script...';
       try{
@@ -9723,7 +9751,7 @@ ${esc6(d.adminMainNotes.vm||'—')}</div>
       const url = getLegalAiUrl(), tok = getStaffToken();
       const msg = $('lai_run_msg');
       if(!url){ msg.textContent = '⚠️ Vui lòng mở mục Cài đặt phía trên và dán URL Module Mod_PhapLy_AI_v6.8.1.gs trước.'; return; }
-      if(!tok){ msg.textContent = '⚠️ Vui lòng đăng nhập tài khoản Admin / Editor.'; return; }
+      if(!tok){ msg.textContent = isStaffTokenExpired() ? STAFF_EXPIRED_MSG : '⚠️ Vui lòng đăng nhập tài khoản Admin / Editor.'; return; }
       const f = $('lai_file') && $('lai_file').files[0];
       const pasted = ($('lai_text') && $('lai_text').value || '').trim();
       if(!f && !pasted){ msg.textContent = '⚠️ Hãy chọn tệp PDF/DOCX/TXT/Ảnh hoặc dán nội dung văn bản mới.'; return; }
